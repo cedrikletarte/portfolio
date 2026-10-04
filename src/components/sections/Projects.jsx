@@ -1,6 +1,9 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { Suspense } from 'react';
+
+import ProjectsVariant from '../prototype/projects/ProjectsVariant'; // PROTOTYPE
 
 import BlueprintGridBackground from '../backgrounds/BlueprintGridBackground';
 import ParallaxGlow from '../ui/ParallaxGlow';
@@ -51,7 +54,9 @@ function Projects() {
         <SectionTitle title={t('work.projects')} description={t('work.recent')} />
       </Box>
 
-      <ProjectsStory projects={projects} />
+      <Suspense fallback={<ProjectsStory projects={projects} />}>
+        <ProjectsVariant projects={projects} />
+      </Suspense>
     </Box>
   );
 }
