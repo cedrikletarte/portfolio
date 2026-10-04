@@ -4,6 +4,8 @@ import Box from '@mui/material/Box';
 import Text from '@mui/material/Typography';
 import { alpha, useTheme } from '@mui/material/styles';
 import { useTranslations } from 'next-intl';
+import { Suspense } from 'react';
+import HeroVariant from '../prototype/hero3d/HeroVariant'; // PROTOTYPE
 import { useScrollToSection } from '../../hooks/useScrollToSection';
 import CTAButton from '../ui/CTAButton';
 import CharReveal from '../ui/CharReveal';
@@ -42,7 +44,9 @@ const Home = () => {
         blur={80}
         opacity={0.5}
       />
-      <HeroCanvas />
+      <Suspense fallback={<HeroCanvas />}>
+        <HeroVariant />
+      </Suspense>
       <Box
         sx={{
           maxWidth: 1000,
