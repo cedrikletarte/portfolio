@@ -1,0 +1,38 @@
+# The Homelab: Featured Project 1. Its Cover is the architecture diagram (architecture.yaml).
+context: personal
+period: { from: 2026-03 }
+role:
+  fr: Solo
+  en: Solo
+icon: server
+featured: 1
+stack:
+  - Docker
+  - Ansible
+  - GitLab CI/CD
+  - Traefik
+  - CrowdSec
+  - Cloudflare
+  - WireGuard
+  - Linux
+  - Prometheus/Grafana
+  - Bash
+  - Renovate
+  - n8n
+links:
+  - type: repo
+    url: https://github.com/cedrikletarte/homelab-infra
+media:
+  - kind: diagram
+    src: architecture.yaml
+    alt:
+      fr: >-
+        Schéma d'architecture du homelab : les visiteurs passent par Cloudflare puis Traefik,
+        filtré par CrowdSec, vers les stacks Docker du serveur Ubuntu ; l'accès distant passe par
+        WireGuard ; Renovate, les merge requests et la CI GitLab déploient les mises à jour ; les
+        scripts d'auto-réparation alertent sur Discord.
+      en: >-
+        Homelab architecture diagram: visitors go through Cloudflare then Traefik, filtered by
+        CrowdSec, to the Docker stacks of the Ubuntu server; remote access goes through WireGuard;
+        Renovate, merge requests and GitLab CI deploy the updates; self-healing scripts send
+        alerts to Discord.

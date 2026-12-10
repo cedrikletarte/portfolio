@@ -1,0 +1,186 @@
+# Architecture of the homelab (homelab-infra), ported from the old site's HomelabDiagram.
+# Coordinates on a 1600 × 1000 canvas; each box's stack tag gives its hue. Edges carry the
+# hand-routed paths of the original drawing.
+width: 1600
+height: 1000
+
+groups:
+  - id: host
+    label: { fr: Serveur Ubuntu, en: Ubuntu server }
+    sub: Ansible · ufw · Docker
+    tag: Ansible
+    x: 640
+    y: 40
+    w: 920
+    h: 760
+  - id: gitops
+    label: GitOps
+    tag: Renovate
+    x: 20
+    y: 812
+    w: 1560
+    h: 168
+
+nodes:
+  # Ways in
+  - id: internet
+    label: Internet
+    sub: { fr: Visiteurs, en: Visitors }
+    tag: Cloudflare
+    x: 40
+    y: 250
+    w: 220
+  - id: remote
+    label: { fr: Accès distant, en: Remote access }
+    sub: WireGuard
+    tag: WireGuard
+    x: 40
+    y: 590
+    w: 220
+  - id: cloudflare
+    label: Cloudflare
+    sub: Tunnel · DDNS
+    tag: Cloudflare
+    x: 340
+    y: 250
+  - id: traefik
+    label: Traefik
+    sub: HTTPS · reverse proxy
+    tag: Traefik
+    x: 690
+    y: 180
+    w: 250
+  - id: crowdsec
+    label: CrowdSec
+    sub: WAF · IPS
+    tag: CrowdSec
+    x: 690
+    y: 340
+    w: 250
+  - id: wireguard
+    label: WireGuard
+    sub: VPN
+    tag: WireGuard
+    x: 690
+    y: 590
+    w: 250
+
+  # Docker stacks, two columns
+  - id: portfolio
+    label: Portfolio
+    sub: Astro · nginx
+    tag: Astro
+    x: 1010
+    y: 110
+    highlight: true
+  - id: gitlab
+    label: GitLab
+    sub: EE · Runner
+    tag: GitLab CI/CD
+    x: 1290
+    y: 110
+  - id: immich
+    label: Immich
+    sub: Photos
+    tag: Docker
+    x: 1010
+    y: 230
+  - id: nextcloud
+    label: Nextcloud
+    sub: { fr: Fichiers, en: Files }
+    tag: Docker
+    x: 1290
+    y: 230
+  - id: monitoring
+    label: { fr: Supervision, en: Monitoring }
+    sub: Prometheus · Grafana
+    tag: Prometheus/Grafana
+    x: 1010
+    y: 350
+  - id: management
+    label: { fr: Gestion, en: Management }
+    sub: n8n · Vaultwarden
+    tag: n8n
+    x: 1290
+    y: 350
+  - id: postgres
+    label: PostgreSQL
+    sub: { fr: Base de données, en: Database }
+    tag: PostgreSQL
+    x: 1010
+    y: 470
+  - id: searxng
+    label: SearXNG
+    sub: { fr: Recherche, en: Search }
+    tag: Docker
+    x: 1290
+    y: 470
+
+  - id: self-healing
+    label: { fr: Auto-réparation, en: Self-healing }
+    sub:
+      { fr: watchdogs · SMART · sauvegardes chiffrées, en: watchdogs · SMART · encrypted backups }
+    tag: Bash
+    x: 1010
+    y: 640
+    w: 520
+
+  # GitOps loop
+  - id: renovate
+    label: Renovate
+    sub: { fr: mises à jour, en: updates }
+    tag: Renovate
+    x: 40
+    y: 860
+    h: 90
+  - id: merge-request
+    label: Merge request
+    sub: GitLab
+    tag: GitLab CI/CD
+    x: 330
+    y: 860
+    h: 90
+  - id: ci
+    label: CI
+    sub: gitleaks · shellcheck
+    tag: GitLab CI/CD
+    x: 620
+    y: 860
+    h: 90
+  - id: deploy
+    label: { fr: Déploiement, en: Deploy }
+    sub: compose up -d
+    tag: Docker
+    x: 910
+    y: 860
+    h: 90
+  - id: discord
+    label: Discord
+    sub: { fr: alertes via n8n, en: alerts via n8n }
+    tag: Discord
+    x: 1290
+    y: 860
+    h: 90
+
+edges:
+  # Web traffic
+  - { from: internet, to: cloudflare, path: M260 300 H340 }
+  - { from: cloudflare, to: traefik, path: M580 300 C635 300 635 230 690 230 }
+  - { from: traefik, to: crowdsec, path: M815 276 V340, tag: CrowdSec }
+  - { from: traefik, to: portfolio, path: M940 230 H975 V158 H1010 }
+  - { from: traefik, to: immich, path: M940 230 H975 V278 H1010 }
+  - { from: traefik, to: monitoring, path: M940 230 H975 V398 H1010 }
+  - { from: traefik, to: postgres, path: M940 230 H975 V518 H1010 }
+  - { from: traefik, to: gitlab, path: M1250 158 H1290 }
+  - { from: traefik, to: nextcloud, path: M1250 278 H1290 }
+  - { from: traefik, to: management, path: M1250 398 H1290 }
+  - { from: traefik, to: searxng, path: M1250 518 H1290 }
+  # Remote access
+  - { from: remote, to: wireguard, path: M260 640 H690 }
+  - { from: wireguard, to: postgres, path: M940 640 H975 V518 }
+  # GitOps loop, then alerts
+  - { from: renovate, to: merge-request, path: M280 905 H330 }
+  - { from: merge-request, to: ci, path: M570 905 H620 }
+  - { from: ci, to: deploy, path: M860 905 H910 }
+  - { from: deploy, to: host, path: M1030 860 V800 }
+  - { from: self-healing, to: discord, path: M1410 736 V860 }

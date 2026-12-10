@@ -1,0 +1,74 @@
+# Experience collection: Cédrik's internships and jobs, then Education. Validated at build
+# (src/content/experience.ts); every text in FR and EN. Wording from docs/redesign/copy.md.
+# The hero's internships line is derived from the `internship` entries, latest first.
+
+experience:
+  - employer: Paragon Faction
+    kind: internship
+    role:
+      fr: Développeur logiciel (stage)
+      en: Software developer (internship)
+    period: { from: 2026-09, to: 2026-12 }
+    summary:
+      fr: >-
+        Principal contributeur d'un outil CLI interne qui isole chaque projet client dans sa propre
+        VM : 329 commits et 5 versions en 3 mois, dont un durcissement de la sécurité. J'ai aussi
+        conçu et livré seul, en 3 semaines, un service Django qui synchronise les données de
+        facturation et de planification.
+      en: >-
+        Main contributor to an internal CLI tool that isolates each client project in its own VM:
+        329 commits and 5 releases in 3 months, including security hardening. I also designed and
+        shipped, alone and in 3 weeks, a Django service that syncs billing and planning data.
+    keywords: [Rust, Django, PostgreSQL, Lima]
+
+  - employer: OODA Technologies
+    client:
+      fr: Défense nationale
+      en: National Defence
+    kind: internship
+    role:
+      fr: Développeur web (stage)
+      en: Web developer (internship)
+    period: { from: 2025-05, to: 2025-08 }
+    summary:
+      fr: >-
+        Interface Dash d'un outil qui optimise la trajectoire de navires à travers des champs de
+        mines maritimes, pour la Défense nationale du Canada (projet CRACCEN), et son déploiement
+        continu via GitLab CI.
+      en: >-
+        The Dash interface of a tool that optimises ship routes through maritime minefields, for
+        Canada's National Defence (the CRACCEN project), and its continuous deployment through
+        GitLab CI.
+    keywords: [Python, Dash, Redis, Docker]
+    link:
+      url: https://publications.gc.ca/collections/collection_2018/rddc-drdc/D68-9-101-2017-eng.pdf
+      label:
+        fr: Rapport public de RDDC sur CRACCEN
+        en: DRDC's public report on CRACCEN
+
+  - employer: CH régional du Suroît
+    kind: internship
+    role:
+      fr: Technicien spécialisé en informatique (stages ATE et stage 1)
+      en: IT specialist technician (co-op terms and internship 1)
+    period: { from: '2022', to: '2024' }
+    summary:
+      fr: >-
+        Remplacement de près de 500 équipements lors d'un renouvellement du parc, gestion des
+        accès Active Directory et soutien au personnel de l'hôpital.
+      en: >-
+        Replaced nearly 500 devices during a fleet-wide hardware renewal, managed Active Directory
+        access and supported hospital staff.
+    keywords: [Active Directory, SCCM]
+
+education:
+  - degree:
+      fr: Baccalauréat en génie logiciel
+      en: Bachelor of software engineering
+    school: ÉTS
+    period: { from: '2023', to: 2027-05 }
+  - degree:
+      fr: DEC en techniques de l'informatique
+      en: DEC in computer science technology
+    school: Cégep de Valleyfield
+    period: { from: '2023', to: '2023' }
