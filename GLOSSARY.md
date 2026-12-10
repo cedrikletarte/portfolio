@@ -3,7 +3,7 @@
 ## Audiences
 
 **Hiring Engineer**
-A tech lead, CTO or developer who decides whether to hire an intern for a full-stack or DevOps role, mainly in Québec. The primary audience: willing to dig into projects and code, but forms a first impression in seconds.
+A tech lead, CTO or developer who decides whether to hire a new-grad developer for a full-time full-stack or DevOps role, mainly in Québec. The primary audience: willing to dig into projects and code, but forms a first impression in seconds.
 _Avoid_: employer, recruiter (when the technical reviewer is meant)
 
 **Recruiter**
@@ -23,3 +23,11 @@ _Avoid_: theme, style, design (alone)
 **Project**
 A real piece of work Cédrik built and shows on the site. Projects are true: never invented or embellished.
 _Avoid_: work, realisation
+
+**Positioning**
+The single professional identity the site conveys: the title under Cédrik's name and the one-line message a Hiring Engineer retains in ten seconds.
+_Avoid_: pitch, tagline, branding
+
+**Featured Project**
+One of the few Projects the site puts first and gives the most room; every other Project follows as proof of range.
+_Avoid_: highlight, hero project, main project
