@@ -36,6 +36,10 @@ _Avoid_: highlight, hero project, main project
 The long-form account of a Project: the problem, what Cédrik did, and the outcome. Every Featured Project has one; any other Project may.
 _Avoid_: write-up, article, project page
 
+**Tagline**
+The one line of a Project that says what the Project does, not how it was made. Every Project has one.
+_Avoid_: subtitle, headline, Positioning (the Positioning is Cédrik's, a Tagline is a Project's)
+
 **Proof Point**
 A short, verifiable claim about a Project, ideally backed by evidence a Hiring Engineer can check (code, a dashboard, a measured result).
 _Avoid_: highlight, feature, achievement
