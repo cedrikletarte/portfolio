@@ -1,61 +1,54 @@
 # Portfolio — cedrikletarte.com
 
-A multilingual portfolio built with Next.js, TypeScript, Tailwind CSS, and Material UI. Deployed via Docker and GitLab CI/CD.
+A bilingual (FR/EN) static site built with Astro and served by nginx from a homelab. See
+`docs/adr/` for why (Astro, fully static; Dockerfile and nginx config in this repo) and
+`docs/redesign/` for the copy, the cutover and the Project inventory.
 
-Live: [cedrikletarte.com](https://www.cedrikletarte.com)
-
-![Thumbnail](/public/assets/screenshots/thumbnail.png)
-
----
+Live: [cedrikletarte.com](https://cedrikletarte.com)
 
 ## Getting Started
 
 ```bash
-git clone <repository-url>
-cd portfolio
 npm install
-cp .env.example .env.local   # fill in the values, see "Environment variables" below
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open [http://localhost:4321/fr](http://localhost:4321/fr). The `/` language redirect, trailing-slash
+redirects, the 404 status and cache headers live in `nginx.conf`, so check them on the production
+image (below), not on the dev server.
 
 ## Scripts
 
-| Command              | Description                                        |
-| -------------------- | -------------------------------------------------- |
-| `npm run dev`        | Start the dev server (Turbopack)                   |
-| `npm run build`      | Production build                                   |
-| `npm run start`      | Serve the production build (`npm run build` first) |
-| `npm run lint`       | Run ESLint                                         |
-| `npm test`           | Run the test suite once                            |
-| `npm run test:watch` | Run the test suite in watch mode                   |
+| Command              | Description                                                         |
+| -------------------- | ------------------------------------------------------------------- |
+| `npm run dev`        | Start the dev server                                                |
+| `npm run build`      | Build the static site into `dist/`                                  |
+| `npm run typecheck`  | Type-check `.ts` and `.astro` files (`astro check`)                 |
+| `npm run lint`       | Run ESLint                                                          |
+| `npm test`           | Run the test suite once                                             |
+| `npm run lhci`       | Lighthouse CI on `dist/` (needs Chrome, `CHROME_PATH`)              |
+| `npm run smoke -- U` | Smoke checks against a served site at base URL `U` (POSIX sh, curl) |
 
-## Environment variables
+## Production image
 
-| Variable       | Required | Purpose                                                                                                              |
-| -------------- | -------- | -------------------------------------------------------------------------------------------------------------------- |
-| `MAIL_USER`    | Yes      | Gmail address the contact form sends from/to (via Nodemailer)                                                        |
-| `MAIL_PASS`    | Yes      | Gmail app password for `MAIL_USER`                                                                                   |
-| `GITHUB_TOKEN` | No       | GitHub PAT to raise the API rate limit for the GitHub stats section; falls back to unauthenticated requests if unset |
+```bash
+docker build -t portfolio-app:local .
+sh scripts/ci/smoke-image.sh portfolio-app:local   # starts it and runs the smoke checks
+docker run --rm -p 8080:8080 portfolio-app:local   # then open http://<lan-ip>:8080 from a phone
+```
 
 ## Architecture
 
 ```
 src/
-  app/            # Next.js App Router: pages, layouts, the /api/contact route
-  components/
-    layout/       # Navbar, mobile drawer, social links
-    sections/     # One component per homepage section (Home, About, Skills, ...)
-    projects/     # Project gallery/detail views
-    backgrounds/  # Decorative canvas animations
-    ui/           # Small reusable primitives (Reveal, SectionTitle, CTAButton, ...)
-  data/           # Static project data (data/projects.ts)
-  hooks/          # Shared hooks (useAnimatedCanvas, useCvDownload)
-  i18n/           # next-intl routing/config
-  lib/            # Server-only logic (GitHub API fetch)
-  messages/       # en.json / fr.json translation dictionaries
-  theme/          # MUI theme + the app's shared color constant
+  assets/fonts/   # Inter Tight + Inter, variable woff2 subset to Latin + Latin Extended (OFL)
+  components/     # .astro components, no UI framework
+  design/         # Design tokens: one source for the CSS custom properties and the shaders
+  i18n/           # Typed FR/EN dictionaries (copy from docs/redesign/copy.md)
+  layouts/
+  pages/          # /fr, /en, the bilingual 404, sitemap.xml, robots.txt
+  styles/
+scripts/          # smoke.sh, and the CI helpers (image smoke, image tag pruning)
+nginx.conf        # language redirect, trailing slashes, 404, cache headers
+Dockerfile        # Node build stage, then unprivileged nginx
 ```
-
-Sections are grouped by type rather than by feature. At this project's size that keeps things easy to scan without the overhead of a feature-folder structure.

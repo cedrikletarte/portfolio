@@ -11,37 +11,78 @@ stages:
   - build
   - scan
   - deploy
+  - smoke
 
-test-job:
-  stage: test
-  image: node:lts-alpine
+.npm:
+  image: node:24-alpine
+  variables:
+    HUSKY: '0'
   cache:
     key:
       files:
         - package-lock.json
     paths:
       - .npm/
-  script:
-    - npm ci --cache .npm --prefer-offline
-    - npx tsc --noEmit -p tsconfig.json
-    - npm test
-  # No branch restriction: runs on every push, not just master, so feature
-  # branches get feedback before merging. build-job only runs on master, but
-  # since it's in a later stage it also only starts after test-job passes.
+  before_script:
+    - npm ci --cache .npm --prefer-offline --no-audit --no-fund
 
+# No branch restriction on the test stage: it runs on every push, not just master, so feature
+# branches get feedback before merging; the later stages only start once it passes.
+test-job:
+  extends: .npm
+  stage: test
+  script:
+    - npm run typecheck
+    - npm run lint
+    - npm test
+
+# Performance budget on the built pages, mobile profile (lighthouserc.cjs). Blocking.
+lighthouse:
+  extends: .npm
+  stage: test
+  variables:
+    CHROME_PATH: /usr/bin/chromium-browser
+  script:
+    - apk add --no-cache chromium
+    - npm run build
+    - npm run lhci
+  artifacts:
+    when: always
+    expire_in: 2 weeks
+    paths:
+      - .lighthouseci/reports/
+
+# Builds the production image from this repo's Dockerfile (ADR 0002), starts it and runs the smoke
+# checks against it. On master the checked image is tagged `latest` for deploy-job, and only the
+# last 5 <short-sha> tags are kept (plus next-final) as rollback targets. On other protected
+# branches (feat/redesign) the image goes under a separate name and is removed afterwards, so it
+# never counts as a rollback target. Needs a protected ref: the docker-host runner only takes those.
 build-job:
   stage: build
   image: docker:29.9.0-cli
   tags: [docker-host]
-  before_script:
-    # download docker file from docker-configs repo
-    - wget -O /opt/Dockerfile --header "PRIVATE-TOKEN:${GITLAB_READ_TOKEN}" ${CI_API_V4_URL}/projects/19/repository/files/dockerfiles%2Fportfolio%2FDockerfile/raw\?ref=main
   script:
-    - docker build -f /opt/Dockerfile -t "${IMAGE_TAGGED_NAME}" --no-cache --network=host .
+    - docker build -t "${IMAGE_REPO}:${CI_COMMIT_SHORT_SHA}" --no-cache --network=host .
+    - sh scripts/ci/smoke-image.sh "${IMAGE_REPO}:${CI_COMMIT_SHORT_SHA}"
+    - |
+      if [ "$CI_COMMIT_BRANCH" = "master" ]; then
+        docker tag "${IMAGE_REPO}:${CI_COMMIT_SHORT_SHA}" "${IMAGE_REPO}:latest"
+        sh scripts/ci/prune-images.sh "${IMAGE_REPO}" 5
+      fi
+  after_script:
+    - |
+      if [ "$CI_COMMIT_BRANCH" != "master" ]; then
+        docker image rm "${IMAGE_REPO}:${CI_COMMIT_SHORT_SHA}" || true
+      fi
   rules:
     - if: $CI_PIPELINE_SOURCE == "schedule"
       when: never
     - if: $CI_COMMIT_BRANCH == "master" && $CI_PROJECT_ID == "1"
+      variables:
+        IMAGE_REPO: portfolio-app
+    - if: $CI_COMMIT_BRANCH && $CI_COMMIT_REF_PROTECTED == "true" && $CI_PROJECT_ID == "1"
+      variables:
+        IMAGE_REPO: portfolio-app-ci
 
 deploy-job:
   stage: deploy
@@ -59,6 +100,21 @@ deploy-job:
       when: never
     - if: $CI_COMMIT_BRANCH == "master" && $CI_PROJECT_ID == "1"
 
+# The same smoke checks against production once deployed; a failure fails the pipeline and the
+# GitLab -> n8n webhook alerts Discord. Rollback stays manual (docs/redesign/cutover.md).
+smoke:
+  stage: smoke
+  image:
+    name: curlimages/curl:8.17.0
+    entrypoint: ['']
+  needs: [deploy-job]
+  script:
+    - sh scripts/smoke.sh https://cedrikletarte.com
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      when: never
+    - if: $CI_COMMIT_BRANCH == "master" && $CI_PROJECT_ID == "1"
+
 # --- Security checks -------------------------------------------------------------------------------
 # They run on every master pipeline (informational: a finding does not block the deploy) and on a
 # weekly scheduled pipeline (CI/CD > Schedules, target branch master), where a finding fails the
@@ -66,7 +122,7 @@ deploy-job:
 
 dependency-audit:
   stage: scan
-  image: node:lts-alpine
+  image: node:24-alpine
   script:
     # reads package-lock.json only, nothing to install; devDependencies are not shipped to production
     - npm audit --omit=dev --audit-level=high
@@ -79,7 +135,7 @@ image-scan:
   stage: scan
   image:
     name: aquasec/trivy:0.75.0
-    entrypoint: [""]
+    entrypoint: ['']
   tags: [docker-host]
   # After a build the image is fresh; on a scheduled pipeline there is no build and the scan looks at the
   # image that is currently deployed on the runner's Docker host.
