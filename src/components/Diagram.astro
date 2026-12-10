@@ -1,0 +1,155 @@
+---
+import { categoryHues } from '../design/tokens';
+import type { Diagram, DiagramText } from '../content/diagram';
+import { categoryOf, type StackTag } from '../content/lists';
+import type { Lang } from '../i18n';
+
+/**
+ * Draws any diagram data file as inline SVG in the Art Direction's palette: each box and edge
+ * takes the hue of its stack tag's category. Edges use their hand-routed path, or an elbow
+ * connector between the two boxes.
+ */
+interface Props {
+  diagram: Diagram;
+  alt: string;
+  lang: Lang;
+}
+
+const { diagram, alt, lang } = Astro.props;
+const text = (value: DiagramText | undefined) =>
+  value === undefined ? undefined : typeof value === 'string' ? value : value[lang];
+const hue = (tag: StackTag) => categoryHues[categoryOf(tag)];
+const stroke = (tag: StackTag) => `hsl(${hue(tag)} 70% 58%)`;
+
+const boxes = new Map([...diagram.groups, ...diagram.nodes].map((box) => [box.id, box] as const));
+
+/** An elbow from the side of `from` facing `to`. */
+function connector(fromId: string, toId: string): string {
+  const a = boxes.get(fromId)!;
+  const b = boxes.get(toId)!;
+  if (a.x + a.w <= b.x || b.x + b.w <= a.x) {
+    const [x1, x2] = a.x + a.w <= b.x ? [a.x + a.w, b.x] : [a.x, b.x + b.w];
+    const [y1, y2] = [a.y + a.h / 2, b.y + b.h / 2];
+    const mid = (x1 + x2) / 2;
+    return `M${x1} ${y1} H${mid} V${y2} H${x2}`;
+  }
+  const [y1, y2] = a.y + a.h <= b.y ? [a.y + a.h, b.y] : [a.y, b.y + b.h];
+  const [x1, x2] = [a.x + a.w / 2, b.x + b.w / 2];
+  const mid = (y1 + y2) / 2;
+  return `M${x1} ${y1} V${mid} H${x2} V${y2}`;
+}
+
+const edges = diagram.edges.map((edge) => ({
+  d: edge.path ?? connector(edge.from, edge.to),
+  color: stroke(edge.tag ?? boxes.get(edge.from)!.tag),
+}));
+
+/** Shrinks a long label to fit its box, as the original drawing did. */
+const labelSize = (label: string, width: number) =>
+  Math.min(28, (width - 28) / (label.length * 0.58));
+---
+
+<svg
+  class="diagram"
+  viewBox={`0 0 ${diagram.width} ${diagram.height}`}
+  role="img"
+  aria-label={alt}
+  preserveAspectRatio="xMidYMid meet"
+>
+  {diagram.groups.map((g) => (
+    <g>
+      <rect
+        x={g.x}
+        y={g.y}
+        width={g.w}
+        height={g.h}
+        rx="28"
+        fill={`hsl(${hue(g.tag)} 70% 58% / 0.04)`}
+        stroke={stroke(g.tag)}
+        stroke-width="2"
+        stroke-dasharray="10 8"
+      />
+      <text
+        x={g.x + 28}
+        y={g.y + 44}
+        fill={stroke(g.tag)}
+        font-size="24"
+        font-weight="700"
+        letter-spacing="2"
+      >
+        {text(g.label)?.toUpperCase()}
+      </text>
+      {g.sub && (
+        <text
+          x={g.x + g.w - 28}
+          y={g.y + 44}
+          text-anchor="end"
+          fill="var(--color-dim)"
+          font-size="20"
+        >
+          {text(g.sub)}
+        </text>
+      )}
+    </g>
+  ))}
+  {edges.map((e) => (
+    <path d={e.d} fill="none" stroke={e.color} stroke-width="3" stroke-linecap="round" />
+  ))}
+  {diagram.nodes.map((n) => {
+    const label = text(n.label) ?? '';
+    const sub = text(n.sub);
+    return (
+      <g>
+        <rect x={n.x} y={n.y} width={n.w} height={n.h} rx="18" fill="#0b0b10" />
+        <rect
+          x={n.x}
+          y={n.y}
+          width={n.w}
+          height={n.h}
+          rx="18"
+          fill={n.highlight ? `hsl(${hue(n.tag)} 70% 58% / 0.16)` : 'none'}
+          stroke={stroke(n.tag)}
+          stroke-width={n.highlight ? 3 : 2}
+        />
+        <text
+          x={n.x + n.w / 2}
+          y={n.y + (sub ? n.h / 2 - 6 : n.h / 2 + 10)}
+          text-anchor="middle"
+          fill="var(--color-ink)"
+          font-size={labelSize(label, n.w)}
+          font-weight="700"
+        >
+          {label}
+        </text>
+        {sub && (
+          <text
+            x={n.x + n.w / 2}
+            y={n.y + n.h / 2 + 26}
+            text-anchor="middle"
+            fill="var(--color-dim)"
+            font-size="20"
+          >
+            {sub}
+          </text>
+        )}
+      </g>
+    );
+  })}
+</svg>
+
+<style>
+  .diagram {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--color-line);
+    border-radius: 16px;
+    background: #060609;
+    font-family: var(--font-text);
+  }
+
+  /* The SVG's own text is the accessible name: the boxes are not read one by one */
+  .diagram :global(text) {
+    user-select: none;
+  }
+</style>

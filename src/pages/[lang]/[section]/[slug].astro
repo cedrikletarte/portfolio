@@ -1,0 +1,221 @@
+---
+import type { GetStaticPaths } from 'astro';
+import ProjectMedia from '../../../components/ProjectMedia.astro';
+import StackTags from '../../../components/StackTags.astro';
+import { projectFrame } from '../../../content/frame';
+import { profile } from '../../../content/profile';
+import { getProjects, type SiteProject } from '../../../content/site';
+import { langs, t, type Lang } from '../../../i18n';
+import { pathOf, projectsAnchorPath } from '../../../i18n/routes';
+import Base from '../../../layouts/Base.astro';
+
+/** `/fr/projets/<slug>` and `/en/projects/<slug>`: every published Project, in both languages. */
+export const getStaticPaths = (async () => {
+  const projects = await getProjects();
+  return langs.flatMap((lang) =>
+    projects.map((project, i) => ({
+      params: { lang, section: t(lang).routes.projectsSegment, slug: project.slug },
+      props: { project, previous: projects[i - 1], next: projects[i + 1] },
+    })),
+  );
+}) satisfies GetStaticPaths;
+
+interface Props {
+  project: SiteProject;
+  previous?: SiteProject;
+  next?: SiteProject;
+}
+
+const lang = Astro.params.lang as Lang;
+const { project, previous, next } = Astro.props;
+const content = project[lang];
+const dict = t(lang);
+const href = (p: SiteProject) => pathOf({ kind: 'project', slug: p.slug }, lang);
+const [cover, ...otherMedia] = project.media;
+---
+
+<Base lang={lang} title={`${content.name} · ${profile.name}`} description={content.tagline}>
+  <main id="content" class="project" tabindex="-1">
+    <header class="project-header">
+      <!-- The Icon's place: its still and live particles arrive with the Art Direction -->
+      <div class="icon" data-icon={project.icon ?? 'stack'} aria-hidden="true"></div>
+      <h1>{content.name}</h1>
+      <p class="tagline">{content.tagline}</p>
+      <p class="frame">{projectFrame(project, lang)}</p>
+      <p class="summary">{content.summary}</p>
+      <StackTags tags={project.stack} />
+      {project.links.length > 0 && (
+        <ul class="links">
+          {project.links.map((link) => (
+            <li>
+              <a class="btn" href={link.url}>
+                {link.label?.[lang] ?? dict.project.links[link.type]}
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </header>
+
+    {cover && <ProjectMedia slug={project.slug} item={cover} lang={lang} cover />}
+
+    <section class="proof-points" aria-labelledby="proof-points-heading">
+      <h2 id="proof-points-heading">{dict.project.proofPoints}</h2>
+      <ol>
+        {content.proofPoints.map((point) => (
+          <li>
+            <h3>{point.evidence ? <a href={point.evidence}>{point.title}</a> : point.title}</h3>
+            <p>{point.text}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    {content.caseStudyHtml && <article class="case-study" set:html={content.caseStudyHtml} />}
+
+    {otherMedia.length > 0 && (
+      <div class="more-media">
+        {otherMedia.map((item) => (
+          <ProjectMedia slug={project.slug} item={item} lang={lang} />
+        ))}
+      </div>
+    )}
+
+    <nav class="pager">
+      {previous && (
+        <a href={href(previous)} rel="prev">
+          {dict.project.previous}
+        </a>
+      )}
+      <a href={projectsAnchorPath(lang)}>{dict.project.all}</a>
+      {next && (
+        <a href={href(next)} rel="next">
+          {dict.project.next}
+        </a>
+      )}
+    </nav>
+  </main>
+</Base>
+
+<style>
+  .project {
+    display: grid;
+    gap: 48px;
+    max-width: var(--space-max-width);
+    margin: 0 auto;
+    padding: calc(var(--header-height) + 48px) var(--space-gutter) var(--space-section);
+
+    &:focus {
+      outline: none;
+    }
+  }
+
+  .project-header {
+    display: grid;
+    gap: 12px;
+    justify-items: start;
+  }
+
+  .icon {
+    width: 96px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, hsl(var(--hue-infra) 70% 58% / 0.35), transparent 70%);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: var(--type-h1);
+    line-height: var(--type-h1-line-height);
+  }
+
+  .tagline {
+    max-width: 40ch;
+    margin: 0;
+    font-size: 1.25em;
+    line-height: 1.35;
+  }
+
+  .frame {
+    margin: 0;
+    color: var(--color-dim);
+    font-size: var(--type-small);
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .summary {
+    max-width: 68ch;
+    margin: 8px 0 4px;
+  }
+
+  h2 {
+    margin: 0 0 20px;
+    font-size: var(--type-h3);
+  }
+
+  .proof-points ol {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 16px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .proof-points li {
+    padding: 20px;
+    border: 1px solid var(--color-line);
+    border-radius: 16px;
+    background: var(--color-card);
+
+    h3 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      line-height: 1.25;
+    }
+
+    p {
+      margin: 0;
+      color: var(--color-dim);
+      font-size: var(--type-small);
+    }
+  }
+
+  .case-study {
+    max-width: 68ch;
+
+    :global(h2) {
+      margin: 40px 0 12px;
+    }
+
+    :global(h2:first-child) {
+      margin-top: 0;
+    }
+
+    :global(code) {
+      font-size: 0.92em;
+    }
+  }
+
+  .more-media {
+    display: grid;
+    gap: 32px;
+  }
+
+  .pager {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px 24px;
+    padding-top: 24px;
+    border-top: 1px solid var(--color-line);
+  }
+</style>

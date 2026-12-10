@@ -5,7 +5,7 @@ module.exports = {
     collect: {
       staticDistDir: './dist',
       // Astro writes /fr as fr.html; nginx maps one to the other in production
-      url: ['/fr.html', '/en.html'],
+      url: ['/fr.html', '/en.html', '/fr/projets/homelab.html'],
       numberOfRuns: 3,
       settings: {
         chromeFlags: '--no-sandbox --headless=new --disable-dev-shm-usage',

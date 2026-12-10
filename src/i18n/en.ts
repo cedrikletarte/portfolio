@@ -48,6 +48,12 @@ export const en = {
     all: 'All projects',
     view: 'View project →',
     links: { repo: 'Code', live: 'Demo', 'video demo': 'Video', doc: 'Report' },
+    proofPoints: 'Proof points',
+    contexts: {
+      personal: 'Personal project',
+      course: '{course} course, ÉTS',
+      internship: 'Internship',
+    },
   },
   footer: {
     sourceCode: 'Source code',

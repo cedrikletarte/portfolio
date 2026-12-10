@@ -56,6 +56,10 @@ export interface Dictionary {
     all: string;
     view: string;
     links: { repo: string; live: string; 'video demo': string; doc: string };
+    /** Heading of the Proof Points on a Project page. */
+    proofPoints: string;
+    /** The context line of a Project header; `{course}` is the course code. */
+    contexts: { personal: string; course: string; internship: string };
   };
   footer: {
     sourceCode: string;

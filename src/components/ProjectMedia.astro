@@ -1,0 +1,70 @@
+---
+import { getImage, Picture } from 'astro:assets';
+import { projectImage, projectVideo } from '../content/assets';
+import type { Media } from '../content/projects';
+import type { Lang } from '../i18n';
+import Diagram from './Diagram.astro';
+
+/**
+ * One media item of a Project: an optimised image, a video that plays only on demand, or a
+ * diagram. The Cover loads eagerly; every other item lazily.
+ */
+interface Props {
+  slug: string;
+  item: Media;
+  lang: Lang;
+  cover?: boolean;
+}
+
+const { slug, item, lang, cover = false } = Astro.props;
+const alt = item.alt[lang];
+const sizes = '(min-width: 1180px) 1080px, 92vw';
+// The poster reserves the video's box before anything plays
+const posterSource = item.kind === 'video' ? projectImage(slug, item.poster) : undefined;
+const poster =
+  posterSource && (await getImage({ src: posterSource, width: 1280, format: 'webp' })).src;
+---
+
+<figure class="media">
+  {item.kind === 'image' && (
+    <Picture
+      src={projectImage(slug, item.src)}
+      alt={alt}
+      formats={['avif', 'webp']}
+      widths={[480, 960, 1440]}
+      sizes={sizes}
+      loading={cover ? 'eager' : 'lazy'}
+      fetchpriority={cover ? 'high' : 'auto'}
+    />
+  )}
+  {item.kind === 'video' && (
+    <video
+      controls
+      muted
+      playsinline
+      preload="none"
+      poster={poster}
+      width={posterSource?.width}
+      height={posterSource?.height}
+      aria-label={alt}
+    >
+      <source src={projectVideo(slug, item.webm)} type="video/webm" />
+      <source src={projectVideo(slug, item.mp4)} type="video/mp4" />
+    </video>
+  )}
+  {item.kind === 'diagram' && <Diagram diagram={item.diagram} alt={alt} lang={lang} />}
+</figure>
+
+<style>
+  .media {
+    margin: 0;
+
+    :global(img),
+    video {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 16px;
+    }
+  }
+</style>

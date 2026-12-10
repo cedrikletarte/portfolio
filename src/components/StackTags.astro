@@ -1,0 +1,39 @@
+---
+import { categoryHues } from '../design/tokens';
+import { categoryOf, type StackTag } from '../content/lists';
+
+/** Stack tags, each labelled and coloured in its category's hue. */
+interface Props {
+  tags: readonly StackTag[];
+}
+
+const { tags } = Astro.props;
+---
+
+<ul class="stack-tags">
+  {tags.map((tag) => (
+    <li style={`--hue: ${categoryHues[categoryOf(tag)]}`}>{tag}</li>
+  ))}
+</ul>
+
+<style>
+  .stack-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    padding: 2px 10px;
+    border: 1px solid hsl(var(--hue) 85% 62% / 0.45);
+    border-radius: 999px;
+    background: hsl(var(--hue) 85% 62% / 0.08);
+    color: hsl(var(--hue) 85% 72%);
+    font-size: var(--type-xsmall);
+    line-height: 1.6;
+    white-space: nowrap;
+  }
+</style>
