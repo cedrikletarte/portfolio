@@ -1,0 +1,54 @@
+---
+import { t } from '../i18n';
+import Base from '../layouts/Base.astro';
+
+// One bilingual page: nginx serves it with status 404 for any unknown URL.
+const fr = t('fr');
+const en = t('en');
+---
+
+<Base lang="fr" title={`${fr.notFound.heading} · ${en.notFound.heading}`} noindex>
+  <main>
+    <section>
+      <h1>{fr.notFound.heading}</h1>
+      <p>{fr.notFound.body}</p>
+      <p>
+        <a href="/fr">{fr.notFound.home}</a> ·{' '}
+        <a href={`/fr#${fr.routes.projectsAnchor}`}>{fr.notFound.projects}</a>
+      </p>
+    </section>
+    <section lang="en">
+      <h2>{en.notFound.heading}</h2>
+      <p>{en.notFound.body}</p>
+      <p>
+        <a href="/en">{en.notFound.home}</a> ·{' '}
+        <a href={`/en#${en.routes.projectsAnchor}`}>{en.notFound.projects}</a>
+      </p>
+    </section>
+  </main>
+</Base>
+
+<style>
+  main {
+    display: grid;
+    gap: var(--space-section);
+    max-width: var(--space-max-width);
+    margin: 0 auto;
+    padding: var(--space-section) var(--space-gutter);
+  }
+
+  h1,
+  h2 {
+    margin: 0 0 12px;
+    font-size: var(--type-h2);
+    line-height: 1.04;
+  }
+
+  p {
+    margin: 0 0 12px;
+  }
+
+  section p:first-of-type {
+    color: var(--color-dim);
+  }
+</style>

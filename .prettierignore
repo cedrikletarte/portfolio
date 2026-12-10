@@ -1,7 +1,9 @@
 node_modules
-.next
-out
-build
+dist
+.astro
+.lighthouseci
+.beads
 coverage
 package-lock.json
 public
+.claude

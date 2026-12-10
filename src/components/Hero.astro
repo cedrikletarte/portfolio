@@ -1,0 +1,66 @@
+---
+import { cvPath, t, type Lang } from '../i18n';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const { hero } = t(lang);
+---
+
+<header class="hero">
+  <h1>{hero.name}</h1>
+  <p class="title">{hero.title}</p>
+  <ul class="facts">
+    <li>{hero.education}</li>
+    <li>{hero.availability}</li>
+    <li>{hero.location}</li>
+  </ul>
+  <p class="actions">
+    <a class="btn primary" href="#contact">
+      {hero.contact}
+    </a>
+    <a class="btn" href={cvPath(lang)} type="application/pdf">
+      {hero.cv}
+    </a>
+  </p>
+</header>
+
+<style>
+  .hero {
+    max-width: var(--space-max-width);
+    margin: 0 auto;
+    padding: var(--space-section) var(--space-gutter);
+  }
+
+  h1 {
+    margin: 0 0 12px;
+    font-size: var(--type-h1);
+    line-height: var(--type-h1-line-height);
+  }
+
+  .title {
+    margin: 0 0 18px;
+    font-size: 1.18em;
+    line-height: 1.35;
+  }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 18px;
+    margin: 0 0 22px;
+    padding: 0;
+    list-style: none;
+    color: var(--color-dim);
+    font-size: var(--type-small);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 0;
+  }
+</style>

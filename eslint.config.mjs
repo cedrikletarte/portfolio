@@ -1,18 +1,9 @@
-import nextCoreWebVitals from 'eslint-config-next/core-web-vitals';
-import nextTypescript from 'eslint-config-next/typescript';
-import { defineConfig, globalIgnores } from 'eslint/config'
+import eslintPluginAstro from 'eslint-plugin-astro';
+import { defineConfig, globalIgnores } from 'eslint/config';
+import tseslint from 'typescript-eslint';
 
-const eslintConfig = defineConfig([
-  ...nextCoreWebVitals,
-  ...nextTypescript,
-  // Override default ignores of eslint-config-next.
-  globalIgnores([
-    // Default ignores of eslint-config-next:
-    '.next/**',
-    'out/**',
-    'build/**',
-    'next-env.d.ts',
-  ]),
-])
- 
-export default eslintConfig
+export default defineConfig([
+  globalIgnores(['.claude/', 'dist/', '.astro/', '.lighthouseci/', 'node_modules/']),
+  ...tseslint.configs.recommended,
+  ...eslintPluginAstro.configs.recommended,
+]);
