@@ -1,0 +1,8 @@
+.git
+.beads
+.astro
+.husky
+.lighthouseci
+dist
+node_modules
+docs
