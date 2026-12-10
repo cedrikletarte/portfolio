@@ -31,3 +31,11 @@ _Avoid_: pitch, tagline, branding
 **Featured Project**
 One of the few Projects the site puts first and gives the most room; every other Project follows as proof of range.
 _Avoid_: highlight, hero project, main project
+
+**Case Study**
+The long-form account of a Project: the problem, what Cédrik did, and the outcome. Every Featured Project has one; any other Project may.
+_Avoid_: write-up, article, project page
+
+**Proof Point**
+A short, verifiable claim about a Project, ideally backed by evidence a Hiring Engineer can check (code, a dashboard, a measured result).
+_Avoid_: highlight, feature, achievement
