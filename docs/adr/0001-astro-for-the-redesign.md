@@ -11,5 +11,5 @@ The redesigned site is mostly static, bilingual content plus one client-side pie
 ## Consequences
 
 - No UI framework (React, Svelte…) is integrated: components are `.astro`, and the only client scripts are the particle engine (plain TypeScript on OGL) and the scroll driver. Reintroducing React would cost the budget this ADR protects.
-- The Docker image changes shape: a static server (nginx or Caddy) serves the build instead of a Node process, and no SMTP secret ships in the container; docker-configs is updated at cutover.
+- The Docker image changes shape: a static server (nginx or Caddy) serves the build instead of a Node process, and no SMTP secret ships in the container. The Dockerfile and nginx config move into this repo (ADR 0002).
 - Anything that would need a server (e.g. `Accept-Language` detection on `/`) goes into the static server's config, not into Astro.
