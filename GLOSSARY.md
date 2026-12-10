@@ -39,3 +39,7 @@ _Avoid_: write-up, article, project page
 **Proof Point**
 A short, verifiable claim about a Project, ideally backed by evidence a Hiring Engineer can check (code, a dashboard, a measured result).
 _Avoid_: highlight, feature, achievement
+
+**Icon**
+The simple symbol a Project names from a controlled set (server, chart, globe…). The Art Direction draws it in particles, so anyone grasps what the Project is about at a glance.
+_Avoid_: logo, emblem, cover (a cover is media)
