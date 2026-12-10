@@ -103,6 +103,13 @@ expect_status '/robots.txt -> 200' 200
 fetch /fr/
 expect_redirect '/fr/ -> 301 /fr' 301 /fr
 
+# --- Old Projects list URLs ----------------------------------------------------------------------
+
+fetch /fr/projets
+expect_redirect '/fr/projets -> 301 /fr#projets' 301 '/fr#projets'
+fetch /en/projects
+expect_redirect '/en/projects -> 301 /en#projects' 301 '/en#projects'
+
 # --- Not found ----------------------------------------------------------------------------------
 
 fetch /this-page-does-not-exist
