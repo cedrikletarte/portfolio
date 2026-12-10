@@ -1,7 +1,7 @@
 ---
 import { profile } from '../content/profile';
 import { t, type Lang } from '../i18n';
-import { alternatesOf, pathOf, type Page } from '../i18n/routes';
+import { alternatesOf, otherLang, pathOf, type Page } from '../i18n/routes';
 
 /**
  * Search and link-preview tags of a page: description, self-canonical, hreflang alternates,
@@ -41,7 +41,7 @@ const json = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
     <meta property="og:title" content={title} />
     {description && <meta property="og:description" content={description} />}
     <meta property="og:locale" content={ogLocales[lang]} />
-    <meta property="og:locale:alternate" content={ogLocales[lang === 'fr' ? 'en' : 'fr']} />
+    <meta property="og:locale:alternate" content={ogLocales[otherLang(lang)]} />
     <meta name="twitter:card" content="summary" />
   </>
 )}

@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { stringify } from 'yaml';
-import { ContentError } from './projects';
+import { ContentError } from './shared';
 import { internshipsLine, loadExperience } from './experience';
 
 const entry = (employer: string, period: Record<string, string>, extra = {}) => ({

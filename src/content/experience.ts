@@ -4,7 +4,7 @@ import { z } from 'astro/zod';
 import { parse } from 'yaml';
 import type { Lang } from '../i18n/dictionary';
 import { stackTagNames } from './lists';
-import { endKey, month } from './period';
+import { latestFirst, periodSchema, type Period } from './period';
 import { ContentError, describeIssues, localized } from './shared';
 
 /**
@@ -12,8 +12,6 @@ import { ContentError, describeIssues, localized } from './shared';
  * Education. Validated like Projects, every text in FR and EN. The hero's internships line is
  * derived from it.
  */
-
-const period = z.object({ from: month, to: month.optional() }).strict();
 
 const experienceFile = z
   .object({
@@ -26,7 +24,7 @@ const experienceFile = z
             client: localized.optional(),
             kind: z.enum(['internship', 'job']),
             role: localized,
-            period,
+            period: periodSchema,
             /** One or two lines. */
             summary: localized,
             keywords: z.array(z.enum(stackTagNames)).min(1),
@@ -36,7 +34,9 @@ const experienceFile = z
       )
       .min(1),
     education: z
-      .array(z.object({ degree: localized, school: z.string().min(1), period }).strict())
+      .array(
+        z.object({ degree: localized, school: z.string().min(1), period: periodSchema }).strict(),
+      )
       .min(1),
   })
   .strict();
@@ -44,10 +44,7 @@ const experienceFile = z
 export type ExperienceData = z.infer<typeof experienceFile>;
 export type ExperienceEntry = ExperienceData['experience'][number];
 
-const latestFirst = (a: { period: z.infer<typeof period> }, b: typeof a) => {
-  const end = (p: typeof a.period) => (p.to ? endKey(p.to) : '9999-99');
-  return end(b.period).localeCompare(end(a.period)) || b.period.from.localeCompare(a.period.from);
-};
+const byPeriod = (a: { period: Period }, b: { period: Period }) => latestFirst(a.period, b.period);
 
 /** The Experience file, validated; entries and Education latest first. */
 export async function loadExperience(file: string): Promise<ExperienceData> {
@@ -66,15 +63,15 @@ export async function loadExperience(file: string): Promise<ExperienceData> {
   }
   const { experience, education } = result.data;
   return {
-    experience: [...experience].sort(latestFirst),
-    education: [...education].sort(latestFirst),
+    experience: [...experience].sort(byPeriod),
+    education: [...education].sort(byPeriod),
   };
 }
 
 /** `Paragon Faction · OODA Technologies (National Defence) · …`: every internship, latest first. */
 export function internshipsLine(experience: ExperienceEntry[], lang: Lang): string {
   return [...experience]
-    .sort(latestFirst)
+    .sort(byPeriod)
     .filter((e) => e.kind === 'internship')
     .map((e) => (e.client ? `${e.employer} (${e.client[lang]})` : e.employer))
     .join(' · ');

@@ -2,6 +2,7 @@ import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { stringify } from 'yaml';
+import type { Lang } from '../i18n/dictionary';
 
 /**
  * Test helpers: write Project folders on disk, in a fresh temporary `content/projects` root, from
@@ -23,7 +24,7 @@ export interface ProjectFixture {
   files?: Record<string, string | Uint8Array>;
 }
 
-export const proofPoints = (n: number, lang: 'fr' | 'en' = 'fr') =>
+export const proofPoints = (n: number, lang: Lang = 'fr') =>
   Array.from({ length: n }, (_, i) => ({
     title: lang === 'fr' ? `Preuve ${i + 1}` : `Proof ${i + 1}`,
     text:
@@ -37,7 +38,7 @@ export const minimalYaml = (): Yaml => ({
   stack: ['TypeScript', 'Docker'],
 });
 
-export const minimalLang = (lang: 'fr' | 'en'): LangFile => ({
+export const minimalLang = (lang: Lang): LangFile => ({
   frontmatter: {
     name: lang === 'fr' ? 'Projet minimal' : 'Minimal Project',
     tagline:

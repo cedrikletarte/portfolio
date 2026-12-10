@@ -4,14 +4,22 @@ import type { Lang } from '../i18n/dictionary';
 /** A month, `YYYY-MM`, or a year, `YYYY`, when only the year matters. */
 export const month = z.string().regex(/^\d{4}(-(0[1-9]|1[0-2]))?$/, 'expected YYYY-MM or YYYY');
 
-export interface Period {
-  from: string;
-  /** Absent: ongoing. */
-  to?: string;
-}
-
 /** A year-only end date sorts as its last month. */
 export const endKey = (date: string) => (date.length === 4 ? `${date}-12` : date);
+
+/** `{ from, to? }`; no `to`: ongoing. */
+export const periodSchema = z
+  .object({ from: month, to: month.optional() })
+  .strict()
+  .refine((p) => !p.to || endKey(p.to) >= p.from, { message: 'period ends before it starts' });
+
+export type Period = z.infer<typeof periodSchema>;
+
+/** Ongoing first, then the latest end date, then the latest start. */
+export function latestFirst(a: Period, b: Period): number {
+  const end = (p: Period) => (p.to ? endKey(p.to) : '9999-99');
+  return end(b).localeCompare(end(a)) || b.from.localeCompare(a.from);
+}
 
 const MONTHS: Record<Lang, string[]> = {
   fr: [

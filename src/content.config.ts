@@ -1,6 +1,7 @@
 import { defineCollection } from 'astro:content';
 import type { Loader, LoaderContext } from 'astro/loaders';
 import { z } from 'astro/zod';
+import type { Lang } from './i18n';
 import { loadExperience, type ExperienceData } from './content/experience';
 import { loadProjects, type LangContent, type Project } from './content/projects';
 
@@ -39,7 +40,7 @@ const projectsLoader: Loader = {
       const projects = await loadProjects(root, { includeDrafts: import.meta.env.DEV });
       store.clear();
       for (const [order, project] of projects.entries()) {
-        const render = async (lang: 'fr' | 'en') => ({
+        const render = async (lang: Lang) => ({
           ...project[lang],
           caseStudyHtml: project[lang].caseStudy
             ? (await renderMarkdown(project[lang].caseStudy)).html

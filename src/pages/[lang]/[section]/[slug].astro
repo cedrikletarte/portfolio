@@ -112,12 +112,14 @@ const jsonLd = [
           {dict.project.previous}
         </a>
       )}
-      <a href={projectsAnchorPath(lang)}>{dict.project.all}</a>
       {next && (
         <a href={href(next)} rel="next">
           {dict.project.next}
         </a>
       )}
+      <a class="all" href={projectsAnchorPath(lang)}>
+        {dict.project.all}
+      </a>
     </nav>
   </main>
 </Base>

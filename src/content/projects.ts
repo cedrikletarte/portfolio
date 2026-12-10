@@ -2,9 +2,10 @@ import { readdir, readFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { z } from 'astro/zod';
 import { parse } from 'yaml';
+import type { Lang } from '../i18n/dictionary';
 import { diagramSchema, type Diagram } from './diagram';
 import { icons, linkTypes, stackTagNames } from './lists';
-import { endKey, month } from './period';
+import { latestFirst, periodSchema } from './period';
 import { ContentError, describeIssues, localized } from './shared';
 import { probeVideo } from './video';
 
@@ -37,11 +38,7 @@ const projectYaml = z
     context: z.enum(['personal', 'course', 'internship']),
     /** The course code, e.g. LOG430, when the context is an ÉTS course. */
     course: z.string().min(1).optional(),
-    /** No `to`: ongoing. */
-    period: z
-      .object({ from: month, to: month.optional() })
-      .strict()
-      .refine((p) => !p.to || endKey(p.to) >= p.from, { message: 'period ends before it starts' }),
+    period: periodSchema,
     role: localized,
     stack: z.array(z.enum(stackTagNames)).min(1),
     links: z
@@ -153,14 +150,9 @@ export async function loadProjects(root: string, options: LoadOptions = {}): Pro
 
 /** Featured ranks first, then ongoing Projects, then the latest end date; the slug breaks ties. */
 export function byDisplayOrder(a: Project, b: Project): number {
-  const rank = (p: Project) => p.featured ?? 4;
-  const end = (p: Project) => (p.period.to ? endKey(p.period.to) : '9999-99');
-  return (
-    rank(a) - rank(b) ||
-    end(b).localeCompare(end(a)) ||
-    b.period.from.localeCompare(a.period.from) ||
-    a.slug.localeCompare(b.slug)
-  );
+  const NOT_FEATURED = 4;
+  const rank = (p: Project) => p.featured ?? NOT_FEATURED;
+  return rank(a) - rank(b) || latestFirst(a.period, b.period) || a.slug.localeCompare(b.slug);
 }
 
 interface Folder {
@@ -217,7 +209,7 @@ async function loadFolder(root: string, slug: string): Promise<Folder> {
   const yaml =
     yamlText === undefined ? undefined : reader.yaml('project.yaml', yamlText, projectYaml);
 
-  const langs: Partial<Record<'fr' | 'en', LangContent>> = {};
+  const langs: Partial<Record<Lang, LangContent>> = {};
   for (const lang of ['fr', 'en'] as const) {
     const file = `${lang}.md`;
     const text = await reader.text(file);
@@ -244,41 +236,43 @@ async function loadFolder(root: string, slug: string): Promise<Folder> {
 async function loadMedia(
   reader: FolderReader,
   item: MediaYaml,
-  at: string,
+  issuePrefix: string,
 ): Promise<Media | undefined> {
   if (item.kind === 'image') {
-    await reader.size(item.src, at);
+    await reader.size(item.src, issuePrefix);
     return item;
   }
 
   if (item.kind === 'diagram') {
-    const text = await reader.text(item.src, at);
+    const text = await reader.text(item.src, issuePrefix);
     const diagram = text === undefined ? undefined : reader.yaml(item.src, text, diagramSchema);
     return diagram && { ...item, diagram };
   }
 
-  await reader.size(item.poster, at);
+  await reader.size(item.poster, issuePrefix);
   for (const format of ['webm', 'mp4'] as const) {
     const file = item[format];
-    const bytes = await reader.size(file, at);
+    const bytes = await reader.size(file, issuePrefix);
     if (bytes === undefined) continue;
     if (bytes > VIDEO_LIMITS.bytes) {
       const mb = (n: number) => `${(n / 1e6).toFixed(1)} MB`;
-      reader.issues.push(`${at}${file} weighs ${mb(bytes)}, over ${mb(VIDEO_LIMITS.bytes)}`);
+      reader.issues.push(
+        `${issuePrefix}${file} weighs ${mb(bytes)}, over ${mb(VIDEO_LIMITS.bytes)}`,
+      );
       continue;
     }
     try {
       const facts = probeVideo(await readFile(join(reader.dir, file)), format);
       if (facts.duration > VIDEO_LIMITS.seconds) {
         reader.issues.push(
-          `${at}${file} lasts ${facts.duration.toFixed(1)} s, over ${VIDEO_LIMITS.seconds} s`,
+          `${issuePrefix}${file} lasts ${facts.duration.toFixed(1)} s, over ${VIDEO_LIMITS.seconds} s`,
         );
       }
       if (facts.audio) {
-        reader.issues.push(`${at}${file} has an audio track; videos ship without sound`);
+        reader.issues.push(`${issuePrefix}${file} has an audio track; videos ship without sound`);
       }
     } catch (e) {
-      reader.issues.push(`${at}${file} cannot be read: ${(e as Error).message}`);
+      reader.issues.push(`${issuePrefix}${file} cannot be read: ${(e as Error).message}`);
     }
   }
   return item;
