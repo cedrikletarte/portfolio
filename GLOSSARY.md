@@ -47,3 +47,7 @@ _Avoid_: job (alone), internship project, work history
 **Icon**
 The simple symbol a Project names from a controlled set (server, chart, globe…). The Art Direction draws it in particles, so anyone grasps what the Project is about at a glance.
 _Avoid_: logo, emblem, cover (a cover is media)
+
+**Cover**
+The first media item of a Project, shown right after its page header: a screenshot, a video or a diagram. Every Featured Project has one; any other Project may.
+_Avoid_: thumbnail, hero image, Icon (an Icon is a symbol, not media)
