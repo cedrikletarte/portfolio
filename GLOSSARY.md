@@ -40,6 +40,10 @@ _Avoid_: write-up, article, project page
 A short, verifiable claim about a Project, ideally backed by evidence a Hiring Engineer can check (code, a dashboard, a measured result).
 _Avoid_: highlight, feature, achievement
 
+**Experience**
+A past job or internship of Cédrik's: the employer, the role, the period and what Cédrik did. An Experience proves an employer's trust; a Project proves a skill. Work done during an Experience is never shown as a Project.
+_Avoid_: job (alone), internship project, work history
+
 **Icon**
 The simple symbol a Project names from a controlled set (server, chart, globe…). The Art Direction draws it in particles, so anyone grasps what the Project is about at a glance.
 _Avoid_: logo, emblem, cover (a cover is media)
