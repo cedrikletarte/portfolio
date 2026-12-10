@@ -30,9 +30,27 @@ const lang = Astro.params.lang as Lang;
 const { project, previous, next } = Astro.props;
 const content = project[lang];
 const dict = t(lang);
-const href = (p: SiteProject) => pathOf({ kind: 'project', slug: p.slug }, lang);
 const page = { kind: 'project', slug: project.slug } as const;
+const href = (p: SiteProject) => pathOf({ kind: 'project', slug: p.slug }, lang);
 const [cover, ...otherMedia] = project.media;
+const url = (path: string) => new URL(path, Astro.site).href;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { name: profile.name, path: pathOf({ kind: 'home' }, lang) },
+      { name: dict.sections.projects, path: projectsAnchorPath(lang) },
+      { name: content.name, path: pathOf(page, lang) },
+    ].map(({ name, path }, i) => ({
+      '@type': 'ListItem',
+      position: i + 1,
+      name,
+      item: url(path),
+    })),
+  },
+];
 ---
 
 <Base
@@ -40,6 +58,7 @@ const [cover, ...otherMedia] = project.media;
   title={`${content.name} · ${profile.name}`}
   description={content.tagline}
   page={page}
+  jsonLd={jsonLd}
 >
   <main id="content" class="project" tabindex="-1">
     <header class="project-header">

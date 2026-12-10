@@ -1,0 +1,51 @@
+---
+import { profile } from '../content/profile';
+import { t, type Lang } from '../i18n';
+import { alternatesOf, pathOf, type Page } from '../i18n/routes';
+
+/**
+ * Search and link-preview tags of a page: description, self-canonical, hreflang alternates,
+ * Open Graph and Twitter tags, JSON-LD, and the Search Console tag on the home.
+ * Link preview images (OG cards) arrive with the particle stills.
+ */
+interface Props {
+  lang: Lang;
+  title: string;
+  description?: string;
+  /** The page, for its canonical URL and alternates; the 404 has none. */
+  page?: Page;
+  noindex?: boolean;
+  /** Structured data, one script per object. */
+  jsonLd?: Record<string, unknown>[];
+}
+
+const { lang, title, description, page, noindex = false, jsonLd = [] } = Astro.props;
+const url = (path: string) => new URL(path, Astro.site).href;
+const canonical = page && url(pathOf(page, lang));
+const ogLocales = { fr: t('fr').meta.ogLocale, en: t('en').meta.ogLocale };
+// Keeps `</script>` sequences in content from closing the JSON-LD script early
+const json = (data: unknown) => JSON.stringify(data).replace(/</g, '\\u003c');
+---
+
+{description && <meta name="description" content={description} />}
+{noindex && <meta name="robots" content="noindex" />}
+{page && (
+  <>
+    <link rel="canonical" href={canonical} />
+    {alternatesOf(page).map(({ hreflang, path }) => (
+      <link rel="alternate" hreflang={hreflang} href={url(path)} />
+    ))}
+    <meta property="og:type" content={page.kind === 'home' ? 'profile' : 'article'} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:title" content={title} />
+    {description && <meta property="og:description" content={description} />}
+    <meta property="og:locale" content={ogLocales[lang]} />
+    <meta property="og:locale:alternate" content={ogLocales[lang === 'fr' ? 'en' : 'fr']} />
+    <meta name="twitter:card" content="summary" />
+  </>
+)}
+{page?.kind === 'home' && <meta name="google-site-verification" content={profile.searchConsole} />}
+{jsonLd.map((data) => (
+  <script type="application/ld+json" set:html={json(data)} />
+))}

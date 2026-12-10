@@ -1,4 +1,4 @@
-import type { Lang } from './dictionary';
+import { langs, type Lang } from './dictionary';
 import { t } from './index';
 
 /** A page of the site, independent of its language. */
@@ -12,5 +12,13 @@ export function pathOf(page: Page, lang: Lang): string {
 
 /** The home's Projects section in a language: `/fr#projets`. */
 export const projectsAnchorPath = (lang: Lang) => `/${lang}#${t(lang).routes.projectsAnchor}`;
+
+/** `hreflang` alternates of a page: each language, then x-default (`/` for the home, else FR). */
+export function alternatesOf(page: Page): { hreflang: string; path: string }[] {
+  return [
+    ...langs.map((lang) => ({ hreflang: lang, path: pathOf(page, lang) })),
+    { hreflang: 'x-default', path: page.kind === 'home' ? '/' : pathOf(page, 'fr') },
+  ];
+}
 
 export const otherLang = (lang: Lang): Lang => (lang === 'fr' ? 'en' : 'fr');

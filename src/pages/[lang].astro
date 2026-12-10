@@ -4,20 +4,57 @@ import ContactSection from '../components/ContactSection.astro';
 import ExperienceSection from '../components/ExperienceSection.astro';
 import Hero from '../components/Hero.astro';
 import ProjectsIndex from '../components/ProjectsIndex.astro';
+import { profile } from '../content/profile';
 import { getExperience, getProjects } from '../content/site';
 import { langs, t, type Lang } from '../i18n';
+import { pathOf } from '../i18n/routes';
 import Base from '../layouts/Base.astro';
 
 export const getStaticPaths = (() =>
   langs.map((lang) => ({ params: { lang } }))) satisfies GetStaticPaths;
 
 const lang = Astro.params.lang as Lang;
-const { meta } = t(lang);
+const { meta, hero } = t(lang);
 const projects = await getProjects();
 const experience = await getExperience();
+const url = (path: string) => new URL(path, Astro.site).href;
+
+// ProfilePage + Person, generated from the profile and the Experience collection
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ProfilePage',
+    url: url(pathOf({ kind: 'home' }, lang)),
+    inLanguage: lang,
+    mainEntity: {
+      '@type': 'Person',
+      name: profile.name,
+      jobTitle: hero.title,
+      url: url('/'),
+      email: `mailto:${profile.email}`,
+      sameAs: [profile.linkedin, profile.github],
+      alumniOf: [...new Set(experience.education.map((e) => e.school))].map((name) => ({
+        '@type': 'EducationalOrganization',
+        name,
+      })),
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: profile.address.locality,
+        addressRegion: profile.address.region,
+        addressCountry: profile.address.country,
+      },
+    },
+  },
+];
 ---
 
-<Base lang={lang} title={meta.title} description={meta.description} page={{ kind: 'home' }}>
+<Base
+  lang={lang}
+  title={meta.title}
+  description={meta.description}
+  page={{ kind: 'home' }}
+  jsonLd={jsonLd}
+>
   <main>
     <Hero lang={lang} />
     <div class="sections">
