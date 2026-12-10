@@ -1,0 +1,3 @@
+# Local SQLite state and locks; issues.jsonl is the versioned source
+beads.db*
+*.lock
