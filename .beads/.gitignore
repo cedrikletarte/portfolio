@@ -1,3 +1,7 @@
 # Local SQLite state and locks; issues.jsonl is the versioned source
 beads.db*
 *.lock
+# br local history, merge base snapshot and last-touched marker
+.br_history/
+beads.base.jsonl
+last-touched
