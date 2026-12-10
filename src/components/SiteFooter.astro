@@ -1,0 +1,67 @@
+---
+import { profile } from '../content/profile';
+import { getProjects } from '../content/site';
+import { t, type Lang } from '../i18n';
+import { pathOf, projectsAnchorPath } from '../i18n/routes';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const { footer } = t(lang);
+// The homelab line proves the infrastructure claim: it leads to the Homelab's page
+const homelab = (await getProjects()).find((p) => p.slug === 'homelab');
+const homelabHref = homelab
+  ? pathOf({ kind: 'project', slug: homelab.slug }, lang)
+  : projectsAnchorPath(lang);
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer">
+  <ul>
+    <li>
+      © {year} {profile.name}
+    </li>
+    <li>
+      <a href={`mailto:${profile.email}`}>{profile.email}</a>
+    </li>
+    <li>
+      <a href={profile.linkedin}>LinkedIn</a>
+    </li>
+    <li>
+      <a href={profile.github}>GitHub</a>
+    </li>
+    <li>
+      <a href={profile.sourceCode}>{footer.sourceCode}</a>
+    </li>
+    <li>
+      <a href={homelabHref}>{footer.servedFrom}</a>
+    </li>
+  </ul>
+</footer>
+
+<style>
+  .site-footer {
+    max-width: var(--space-max-width);
+    margin: 0 auto;
+    padding: 40px var(--space-gutter) 56px;
+    border-top: 1px solid var(--color-line);
+    color: var(--color-dim);
+    font-size: var(--type-xsmall);
+  }
+
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li:not(:last-child)::after {
+    content: '·';
+    padding: 0 10px;
+  }
+</style>

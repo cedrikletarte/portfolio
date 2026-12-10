@@ -12,3 +12,5 @@ export function pathOf(page: Page, lang: Lang): string {
 
 /** The home's Projects section in a language: `/fr#projets`. */
 export const projectsAnchorPath = (lang: Lang) => `/${lang}#${t(lang).routes.projectsAnchor}`;
+
+export const otherLang = (lang: Lang): Lang => (lang === 'fr' ? 'en' : 'fr');

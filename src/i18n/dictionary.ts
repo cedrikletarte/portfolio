@@ -18,6 +18,8 @@ export interface Dictionary {
     education: string;
     availability: string;
     location: string;
+    /** Prefix of the internships line, which is derived from the Experience collection. */
+    internships: string;
     contact: string;
     cv: string;
   };
@@ -31,6 +33,7 @@ export interface Dictionary {
     projects: string;
     experience: string;
     contact: string;
+    education: string;
     contactIntro: string;
     copy: string;
     copied: string;

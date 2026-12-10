@@ -1,0 +1,82 @@
+---
+import type { ExperienceData } from '../content/experience';
+import { formatPeriod } from '../content/period';
+import { t, type Lang } from '../i18n';
+import StackTags from './StackTags.astro';
+
+/** Each Experience, latest first, then Education. */
+interface Props {
+  lang: Lang;
+  data: ExperienceData;
+}
+
+const { lang, data } = Astro.props;
+const { sections } = t(lang);
+---
+
+<section id="experience" class="experience" aria-labelledby="experience-heading">
+  <h2 id="experience-heading">{sections.experience}</h2>
+  <ol class="entries">
+    {data.experience.map((entry) => (
+      <li>
+        <h3>{entry.employer}</h3>
+        <p class="frame">
+          {entry.role[lang]} · {formatPeriod(entry.period, lang)}
+        </p>
+        <p>{entry.summary[lang]}</p>
+        {entry.link && (
+          <p>
+            <a href={entry.link.url}>{entry.link.label[lang]}</a>
+          </p>
+        )}
+        <StackTags tags={entry.keywords} />
+      </li>
+    ))}
+  </ol>
+  <h3 class="education-heading">{sections.education}</h3>
+  <ul class="education">
+    {data.education.map((degree) => (
+      <li>
+        {degree.degree[lang]}, {degree.school}, {formatPeriod(degree.period, lang)}
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .entries {
+    display: grid;
+    gap: 36px;
+    margin: 0 0 48px;
+    padding: 0;
+    list-style: none;
+  }
+
+  .entries li {
+    max-width: 72ch;
+  }
+
+  h3 {
+    margin: 0 0 2px;
+    font-size: 24px;
+    line-height: 1.2;
+  }
+
+  p {
+    margin: 0 0 10px;
+  }
+
+  .frame {
+    color: var(--color-dim);
+    font-size: var(--type-small);
+  }
+
+  .education-heading {
+    margin-bottom: 12px;
+  }
+
+  .education {
+    margin: 0;
+    padding-left: 1.2em;
+  }
+</style>

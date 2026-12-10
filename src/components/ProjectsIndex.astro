@@ -1,0 +1,97 @@
+---
+import { projectFrame } from '../content/frame';
+import type { SiteProject } from '../content/site';
+import { t, type Lang } from '../i18n';
+import { pathOf } from '../i18n/routes';
+import StackTags from './StackTags.astro';
+
+/** Every published Project as a compact row, in display order, Featured Projects included. */
+interface Props {
+  lang: Lang;
+  projects: SiteProject[];
+}
+
+const { lang, projects } = Astro.props;
+const { sections, routes } = t(lang);
+// The FR home also keeps the old `#projects` anchor
+const legacyAnchor = routes.projectsAnchor !== 'projects';
+---
+
+<section
+  id={routes.projectsAnchor}
+  class="projects"
+  aria-labelledby="projects-heading"
+  tabindex="-1"
+>
+  {legacyAnchor && <span id="projects" />}
+  <h2 id="projects-heading">{sections.projects}</h2>
+  <ol>
+    {projects.map((project) => (
+      <li>
+        <h3>
+          <a href={pathOf({ kind: 'project', slug: project.slug }, lang)}>{project[lang].name}</a>
+        </h3>
+        <p class="tagline">{project[lang].tagline}</p>
+        <p class="frame">{projectFrame(project, lang)}</p>
+        <StackTags tags={project.stack} />
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  .projects:focus {
+    outline: none;
+  }
+
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--color-line);
+  }
+
+  li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 4px 32px;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--color-line);
+
+    > :not(h3) {
+      grid-column: 2;
+    }
+
+    h3 {
+      grid-row: span 3;
+    }
+
+    @media (width < 760px) {
+      grid-template-columns: minmax(0, 1fr);
+
+      > :not(h3) {
+        grid-column: 1;
+      }
+
+      h3 {
+        grid-row: auto;
+      }
+    }
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 24px;
+    line-height: 1.2;
+  }
+
+  .tagline {
+    margin: 0;
+  }
+
+  .frame {
+    margin: 0 0 8px;
+    color: var(--color-dim);
+    font-size: var(--type-small);
+  }
+</style>

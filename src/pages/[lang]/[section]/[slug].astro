@@ -31,10 +31,16 @@ const { project, previous, next } = Astro.props;
 const content = project[lang];
 const dict = t(lang);
 const href = (p: SiteProject) => pathOf({ kind: 'project', slug: p.slug }, lang);
+const page = { kind: 'project', slug: project.slug } as const;
 const [cover, ...otherMedia] = project.media;
 ---
 
-<Base lang={lang} title={`${content.name} · ${profile.name}`} description={content.tagline}>
+<Base
+  lang={lang}
+  title={`${content.name} · ${profile.name}`}
+  description={content.tagline}
+  page={page}
+>
   <main id="content" class="project" tabindex="-1">
     <header class="project-header">
       <!-- The Icon's place: its still and live particles arrive with the Art Direction -->

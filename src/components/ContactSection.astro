@@ -1,0 +1,83 @@
+---
+import { profile } from '../content/profile';
+import { cvPath, t, type Lang } from '../i18n';
+import { otherLang } from '../i18n/routes';
+
+/**
+ * The address as a mailto: link works without JS. The Copy button only shows once the UI script
+ * runs, and announces the copy through a polite live region.
+ */
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const { sections } = t(lang);
+const other = otherLang(lang);
+---
+
+<section id="contact" class="contact" aria-labelledby="contact-heading">
+  <h2 id="contact-heading">{sections.contact}</h2>
+  <p class="intro">{sections.contactIntro}</p>
+  <p class="address">
+    <a href={`mailto:${profile.email}`}>{profile.email}</a>
+    <button class="btn" type="button" hidden data-copy={profile.email}>
+      {sections.copy}
+    </button>
+  </p>
+  <p class="visually-hidden" aria-live="polite" data-copy-status data-message={sections.copied}></p>
+  <ul class="links">
+    <li>
+      <a href={profile.linkedin}>LinkedIn</a>
+    </li>
+    <li>
+      <a href={cvPath(lang)} type="application/pdf">
+        {sections.cv}
+      </a>
+    </li>
+    <li>
+      <a href={cvPath(other)} type="application/pdf" hreflang={other} lang={other}>
+        {sections.otherCv}
+      </a>
+    </li>
+  </ul>
+</section>
+
+<style>
+  .intro {
+    margin: 0 0 20px;
+    color: var(--color-dim);
+  }
+
+  .address {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 18px;
+    margin: 0 0 24px;
+
+    a {
+      color: var(--color-link);
+      font-family: var(--font-display);
+      font-size: clamp(22px, 4.4vw, 44px);
+      font-weight: var(--type-display-weight);
+      letter-spacing: var(--type-display-tracking);
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li:not(:last-child)::after {
+      content: '·';
+      padding: 0 12px;
+      color: var(--color-dim);
+    }
+  }
+</style>
