@@ -1,6 +1,7 @@
 ---
 import { Font } from 'astro:assets';
 import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
 import { colors, cssCustomProperties } from '../design/tokens';
 import type { Lang } from '../i18n';
 import type { Page } from '../i18n/routes';
@@ -11,7 +12,10 @@ interface Props {
   lang: Lang;
   title: string;
   description?: string;
-  /** The page in the site, which frames it with the footer. The 404 has none. */
+  /**
+   * The page in the site: gives its language switch, and frames it with the header and footer.
+   * The 404 has none.
+   */
   page?: Page;
   /** Keeps the page out of search indexes (the 404). */
   noindex?: boolean;
@@ -40,6 +44,7 @@ const rootTokens = `:root{${Object.entries(cssCustomProperties())
     <style is:inline set:html={rootTokens} />
   </head>
   <body>
+    {page && <SiteHeader lang={lang} page={page} />}
     <slot />
     {page && <SiteFooter lang={lang} />}
     <script>

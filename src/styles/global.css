@@ -8,6 +8,8 @@
 
 html {
   --header-height: 56px;
+  /* Anchored sections land below the fixed header */
+  scroll-padding-top: calc(var(--header-height) + 16px);
   color-scheme: dark;
   background: var(--color-near-black);
   -webkit-text-size-adjust: 100%;

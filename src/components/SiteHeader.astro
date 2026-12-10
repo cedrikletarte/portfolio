@@ -1,0 +1,233 @@
+---
+import { profile } from '../content/profile';
+import { cvPath, t, type Lang } from '../i18n';
+import { otherLang, pathOf, type Page } from '../i18n/routes';
+
+/**
+ * Skip link, then the site header: a thin transparent bar on desktop (name, sections, language
+ * switch, CV), a one-line 56 px bar on phones (name, language switch, menu button) that hides
+ * while scrolling down. The phone menu is a modal <dialog>: it traps focus and closes on Escape.
+ * Without JS the menu button stays hidden and every section is reached by scrolling.
+ */
+interface Props {
+  lang: Lang;
+  page: Page;
+}
+
+const { lang, page } = Astro.props;
+const { nav, routes } = t(lang);
+const other = otherLang(lang);
+const home = pathOf({ kind: 'home' }, lang);
+// The home skips past the sequence to Projects; a Project page skips to its content
+const skipTarget = page.kind === 'home' ? `#${routes.projectsAnchor}` : '#content';
+const sections = [
+  { href: `${home}#${routes.projectsAnchor}`, label: nav.projects },
+  { href: `${home}#experience`, label: nav.experience },
+  { href: `${home}#contact`, label: nav.contact },
+];
+---
+
+<a class="skip-link" href={skipTarget}>
+  {nav.skip}
+</a>
+<header class="site-header" data-site-header>
+  <a class="name" href={home}>
+    {profile.name}
+  </a>
+  <nav class="sections">
+    <ul>
+      {sections.map(({ href, label }) => (
+        <li>
+          <a href={href}>{label}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+  <a
+    class="switch"
+    href={pathOf(page, other)}
+    hreflang={other}
+    lang={other}
+    aria-label={nav.switchAria}
+  >
+    {nav.switchLabel}
+  </a>
+  <a class="btn primary cv" href={cvPath(lang)} type="application/pdf">
+    {nav.cv}
+  </a>
+  <button
+    class="menu-button"
+    type="button"
+    hidden
+    aria-haspopup="dialog"
+    aria-controls="menu-sheet"
+    data-menu-open
+  >
+    {nav.menu}
+  </button>
+</header>
+
+<dialog id="menu-sheet" class="menu-sheet" aria-label={nav.menu} data-menu>
+  <button class="close" type="button" data-menu-close>
+    {nav.closeMenu}
+  </button>
+  <nav>
+    <ul>
+      {sections.map(({ href, label }) => (
+        <li>
+          <a href={href}>{label}</a>
+        </li>
+      ))}
+      <li>
+        <a href={cvPath(lang)} type="application/pdf">
+          {t(lang).hero.cv}
+        </a>
+      </li>
+      <li>
+        <a href={profile.linkedin}>LinkedIn</a>
+      </li>
+      <li>
+        <a href={profile.github}>GitHub</a>
+      </li>
+    </ul>
+  </nav>
+</dialog>
+
+<style>
+  .skip-link {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 100;
+    padding: 10px 16px;
+    border-radius: 8px;
+    background: var(--color-action);
+    color: var(--color-on-action);
+    font-weight: 600;
+    text-decoration: none;
+    transform: translateY(-200%);
+
+    &:focus-visible {
+      transform: none;
+    }
+  }
+
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    height: var(--header-height);
+    padding: 0 var(--space-gutter);
+    background: linear-gradient(rgb(3 3 5 / 0.85), rgb(3 3 5 / 0));
+    transition: transform 0.25s ease;
+  }
+
+  .name {
+    margin-right: auto;
+    font-family: var(--font-display);
+    font-weight: var(--type-display-weight);
+    letter-spacing: var(--type-display-tracking);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .sections ul {
+    display: flex;
+    gap: 22px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--type-small);
+  }
+
+  .switch {
+    font-size: var(--type-small);
+    font-weight: 600;
+  }
+
+  .cv {
+    min-height: 36px;
+    padding: 0 16px;
+  }
+
+  .menu-button {
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1px solid var(--color-line);
+    border-radius: 999px;
+    background: var(--color-card);
+    color: var(--color-ink);
+    font-size: var(--type-small);
+  }
+
+  /* Phones: name, language switch, menu button on one 56 px line */
+  @media (width < 760px) {
+    .sections,
+    .cv {
+      display: none;
+    }
+
+    .site-header {
+      gap: 16px;
+      background: rgb(3 3 5 / 0.92);
+    }
+
+    .site-header:global(.is-hidden):not(:focus-within) {
+      transform: translateY(-100%);
+    }
+  }
+
+  @media (width >= 760px) {
+    .menu-button {
+      display: none;
+    }
+  }
+
+  .menu-sheet {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    padding: 16px var(--space-gutter) 40px;
+    border: 0;
+    background: var(--color-near-black);
+    color: var(--color-ink);
+
+    &::backdrop {
+      background: var(--color-near-black);
+    }
+
+    .close {
+      display: block;
+      min-height: 40px;
+      margin-left: auto;
+      padding: 0 14px;
+      border: 1px solid var(--color-line);
+      border-radius: 999px;
+      background: var(--color-card);
+      color: var(--color-ink);
+      font-size: var(--type-small);
+    }
+
+    ul {
+      display: grid;
+      gap: 6px;
+      margin: 32px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    a {
+      display: block;
+      padding: 10px 0;
+      font-family: var(--font-display);
+      font-size: var(--type-h3);
+      font-weight: var(--type-display-weight);
+      letter-spacing: var(--type-display-tracking);
+    }
+  }
+</style>
