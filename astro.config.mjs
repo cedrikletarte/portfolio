@@ -32,9 +32,11 @@ export default defineConfig({
           },
           {
             src: ['./src/assets/fonts/inter-tight-latin-ext-wght-normal.woff2'],
-            // The display font is only set at 700 (tokens.ts). The local provider reports no
-            // subset, so this narrower weight is what lets `<Font preload>` pick the Latin file alone.
-            weight: '700',
+            // A weight range, so both files match bold text and the browser picks by
+            // unicode-range: a lone 700 here won the match for bold and left Latin text to the
+            // fallback. The local provider reports no subset; starting at 200, this range does not
+            // contain `<Font preload>`'s 100–900 filter, which keeps the Latin file the only preload.
+            weight: '200 900',
             style: 'normal',
             unicodeRange: [LATIN_EXT],
           },
