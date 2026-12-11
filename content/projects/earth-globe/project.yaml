@@ -1,0 +1,45 @@
+# Earth Globe: Featured Project 3. Its Cover is the demo video; the map-styles capture follows.
+# The React + Vite code is on the repo's `vite` branch (main is still Next.js): the evidence links
+# point there; switch them to HEAD once Cédrik merges `vite` into main.
+context: personal
+period: { from: 2025-08, to: 2026-10 }
+role:
+  fr: Solo
+  en: Solo
+icon: globe
+featured: 3
+stack:
+  - TypeScript
+  - React
+  - Vite
+  - CesiumJS
+  - TileServer
+  - Nominatim
+  - NASA GIBS
+  - Docker
+  - Python
+links:
+  - type: repo
+    url: https://github.com/cedrikletarte/earth
+media:
+  - kind: video
+    webm: demo.webm
+    mp4: demo.mp4
+    poster: demo-poster.webp
+    alt:
+      fr: >-
+        Démonstration du globe : la Terre tourne sur un ciel étoilé, côté jour sous l'imagerie
+        satellite, côté nuit sous les lumières des villes, avec les tempêtes en cours tracées par
+        des marqueurs.
+      en: >-
+        Globe demo: the Earth turns against a starry sky, its day side under satellite imagery
+        and its night side under city lights, with ongoing storms traced by markers.
+  - kind: image
+    src: map-styles.png
+    alt:
+      fr: >-
+        Le globe centré sur l'Amérique du Nord, avec la barre de recherche de lieux et le panneau
+        des styles de carte ouvert sur six styles au choix.
+      en: >-
+        The globe centred on North America, with the place search bar and the map styles panel
+        open on six styles to pick from.

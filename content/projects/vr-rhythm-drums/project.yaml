@@ -1,0 +1,21 @@
+# VR rhythm drums: team project of the GTI745 course (repo gti745_lab04), July 2026.
+# DRAFT until Cédrik supplies (see portfolio-n1q.4):
+# - his own part in the team, for `role` and the « j'ai » / "I" sentences of the summary;
+# - a factual review: the text below comes from the project inventory only; the repo is public
+#   on GitHub but was not cloned here, so the Proof Points carry no evidence links yet.
+# Still to produce before cutover (recorded by Cédrik): a 20–30 s video and 1–2 captures.
+draft: true
+context: course
+course: GTI745
+period: { from: 2026-07, to: 2026-07 }
+role:
+  fr: En équipe
+  en: Team project
+icon: drum
+stack:
+  - Unity
+  - C#
+  - XR Interaction Toolkit
+links:
+  - type: repo
+    url: https://github.com/cedrikletarte/gti745_lab04

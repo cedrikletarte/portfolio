@@ -1,0 +1,20 @@
+# Portfolio: this site, rewritten for the redesign (Astro, OGL, static, nginx on the homelab).
+# Still to produce before cutover: a video of the particle sequence, once the sequence is done.
+# IndexNow is left out until Cloudflare Crawler Hints is confirmed on (checked during Cutover).
+# The evidence links point at the default branch: they resolve once the redesign is merged.
+context: personal
+period: { from: 2025-06 }
+role:
+  fr: Solo
+  en: Solo
+icon: browser
+stack:
+  - TypeScript
+  - Astro
+  - OGL
+  - nginx
+  - Docker
+  - GitLab CI/CD
+links:
+  - type: repo
+    url: https://github.com/cedrikletarte/portfolio

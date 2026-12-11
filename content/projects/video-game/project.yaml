@@ -1,0 +1,59 @@
+# Video game: team Unity project, no repository found.
+# DRAFT until Cédrik supplies (see portfolio-n1q.4):
+# - the period: `from: 2025` below is a PLACEHOLDER, not a fact;
+# - the course code, if it was an ÉTS course (then context: course);
+# - his own part in the team, for `role` and the « j'ai » / "I" sentences of the summary.
+draft: true
+context: personal
+period: { from: '2025' }
+role:
+  fr: En équipe
+  en: Team project
+icon: city
+stack:
+  - Unity
+  - C#
+media:
+  - kind: image
+    src: swinging.png
+    alt:
+      fr: >-
+        Vue à la première personne d'un joueur qui se balance au bout d'une corde entre des
+        immeubles, au coucher du soleil ; l'écran affiche la vitesse et l'état « swinging ».
+      en: >-
+        First-person view of a player swinging on a rope between buildings at sunset; the screen
+        shows the speed and the "swinging" state.
+  - kind: image
+    src: wallrun.png
+    alt:
+      fr: >-
+        Vue à la première personne d'un joueur qui court le long de la façade d'un immeuble,
+        au-dessus d'un carrefour ; l'écran affiche l'état « wallrunning ».
+      en: >-
+        First-person view of a player running along a building's façade above a crossroads; the
+        screen shows the "wallrunning" state.
+  - kind: image
+    src: fps.png
+    alt:
+      fr: >-
+        Vue à la première personne au niveau de la rue, sur une avenue bordée d'immeubles en style
+        low poly.
+      en: First-person view at street level, on an avenue lined with low-poly buildings.
+  - kind: image
+    src: freecam.png
+    alt:
+      fr: >-
+        Caméra libre au-dessus d'une ville construite par le joueur, avec la barre des bâtiments à
+        placer en bas de l'écran.
+      en: >-
+        Free camera above a city built by the player, with the bar of buildings to place along
+        the bottom of the screen.
+  - kind: image
+    src: orthogonal.png
+    alt:
+      fr: >-
+        Vue orthogonale de la ville en construction : rues, parcs et immeubles vus de haut, avec
+        la barre des bâtiments à placer.
+      en: >-
+        Orthogonal view of the city being built: streets, parks and buildings seen from above,
+        with the bar of buildings to place.

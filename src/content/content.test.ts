@@ -10,6 +10,33 @@ describe('the content/ folder', () => {
     expect(projects[0].media[0]).toMatchObject({ kind: 'diagram' });
   });
 
+  it('features the Homelab, BrokerX and Earth Globe, in that order, each with a Case Study', async () => {
+    const projects = await loadProjects('content/projects');
+    const featured = projects.filter((p) => p.featured);
+    expect(featured.map((p) => [p.slug, p.featured])).toEqual([
+      ['homelab', 1],
+      ['brokerx', 2],
+      ['earth-globe', 3],
+    ]);
+    for (const p of featured) {
+      expect(p.fr.caseStudy).not.toBe('');
+      expect(p.en.caseStudy).not.toBe('');
+    }
+  });
+
+  it('holds the seven kept Projects, drafts included', async () => {
+    const projects = await loadProjects('content/projects', { includeDrafts: true });
+    expect(projects.map((p) => p.slug).sort()).toEqual([
+      'brokerx',
+      'earth-globe',
+      'homelab',
+      'portfolio',
+      'video-game',
+      'vr-city-swinging',
+      'vr-rhythm-drums',
+    ]);
+  });
+
   it('loads the Experience collection, from which the hero names the three internships', async () => {
     const { experience } = await loadExperience('content/experience.yaml');
     expect(internshipsLine(experience, 'fr')).toBe(

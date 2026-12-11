@@ -1,0 +1,42 @@
+# BrokerX: Featured Project 2. Its Cover is the architecture diagram (architecture.yaml).
+# Still to produce before cutover (recorded by Cédrik): a Grafana "four golden signals" capture
+# during a k6 run, and a capture of the React front end.
+context: course
+course: LOG430
+period: { from: 2025-10, to: 2025-11 }
+role:
+  fr: Solo
+  en: Solo
+icon: chart
+featured: 2
+stack:
+  - Java
+  - Spring Boot
+  - Spring Cloud Gateway
+  - Kafka
+  - PostgreSQL
+  - Redis
+  - Traefik
+  - JWT
+  - Prometheus/Grafana
+  - k6
+  - React
+  - Docker
+links:
+  # One repository per service; the gateway's README is the entry point and lists the others.
+  - type: repo
+    url: https://github.com/cedrikletarte/log430_gateway_service
+media:
+  - kind: diagram
+    src: architecture.yaml
+    alt:
+      fr: >-
+        Schéma d'architecture de BrokerX : l'interface React passe par Traefik puis l'API Gateway,
+        qui valide le JWT et transmet des en-têtes signés aux services Auth, Market, Order et
+        Wallet ; Order, Wallet et Matching échangent des événements par Kafka ; k6 envoie la
+        charge par Traefik et Prometheus et Grafana mesurent les services.
+      en: >-
+        BrokerX architecture diagram: the React front end goes through Traefik then the API
+        Gateway, which checks the JWT and passes signed headers to the Auth, Market, Order and
+        Wallet services; Order, Wallet and Matching exchange events through Kafka; k6 sends load
+        through Traefik, and Prometheus and Grafana measure the services.

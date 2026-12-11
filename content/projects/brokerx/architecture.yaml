@@ -1,0 +1,109 @@
+# Architecture of BrokerX (LOG430, phase 3), checked against the eight log430_* repositories:
+# Traefik and the Spring Cloud Gateway (gateway_service), five Spring Boot services with their
+# stores (each service's docker-compose.yml and pom.xml), the Kafka topics (application.yml of
+# order, matching and wallet), and the observability stack (observability_service).
+# Coordinates on a 1600 × 900 canvas; each box's stack tag gives its hue.
+width: 1600
+height: 900
+
+groups:
+  - id: services
+    label: Microservices
+    tag: Spring Boot
+    x: 940
+    y: 20
+    w: 340
+    h: 860
+
+nodes:
+  - id: frontend
+    label: { fr: Interface web, en: Web front end }
+    sub: React · Vite
+    tag: React
+    x: 40
+    y: 330
+    w: 220
+  - id: traefik
+    label: Traefik
+    sub: reverse proxy
+    tag: Traefik
+    x: 330
+    y: 330
+    w: 220
+  - id: gateway
+    label: API Gateway
+    sub: { fr: JWT · en-têtes signés, en: JWT · signed headers }
+    tag: Spring Cloud Gateway
+    x: 620
+    y: 330
+    w: 260
+
+  - id: auth
+    label: Auth
+    sub: PostgreSQL · Redis
+    tag: Spring Boot
+    x: 990
+    y: 90
+  - id: market
+    label: Market
+    sub: WebSocket
+    tag: Spring Boot
+    x: 990
+    y: 240
+  - id: order
+    label: Order
+    sub: PostgreSQL · Redis
+    tag: Spring Boot
+    x: 990
+    y: 390
+  - id: wallet
+    label: Wallet
+    sub: PostgreSQL · Redis
+    tag: Spring Boot
+    x: 990
+    y: 540
+  - id: matching
+    label: Matching
+    sub: PostgreSQL · outbox
+    tag: Spring Boot
+    x: 990
+    y: 690
+
+  - id: kafka
+    label: Kafka
+    sub: 7 topics · saga
+    tag: Kafka
+    x: 1330
+    y: 540
+    w: 240
+
+  - id: k6
+    label: k6
+    sub: { fr: tests de charge, en: load tests }
+    tag: k6
+    x: 330
+    y: 660
+    w: 220
+  - id: monitoring
+    label: Prometheus · Grafana
+    sub: { fr: quatre signaux d'or, en: four golden signals }
+    tag: Prometheus/Grafana
+    x: 620
+    y: 660
+    w: 260
+
+edges:
+  - { from: frontend, to: traefik }
+  - { from: traefik, to: gateway }
+  # The gateway's bus runs left of the services frame
+  - { from: gateway, to: auth, path: M880 378 H910 V138 H990 }
+  - { from: gateway, to: market, path: M880 378 H910 V288 H990 }
+  - { from: gateway, to: order, path: M880 378 H910 V438 H990 }
+  - { from: gateway, to: wallet, path: M880 378 H910 V588 H990 }
+  # Kafka events, on a bus right of the services
+  - { from: order, to: kafka, path: M1230 438 H1305 V588 H1330 }
+  - { from: wallet, to: kafka, path: M1230 588 H1330 }
+  - { from: matching, to: kafka, path: M1230 738 H1305 V588 H1330 }
+  - { from: k6, to: traefik }
+  # Prometheus scrapes every service
+  - { from: monitoring, to: services, path: M880 708 H940 }

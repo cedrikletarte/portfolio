@@ -42,6 +42,7 @@ export const stackTags = {
   Linux: 'infra',
   PostgreSQL: 'infra',
   Redis: 'infra',
+  Kafka: 'infra',
   MariaDB: 'infra',
   'Prometheus/Grafana': 'infra',
   TileServer: 'infra',

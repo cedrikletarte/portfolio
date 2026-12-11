@@ -1,0 +1,14 @@
+# VR city swinging: solo port of the Video game's movement to VR (repo `vr` on the homelab GitLab,
+# not public: the GitHub copy is empty, so no link).
+# Still to produce before cutover (recorded by Cédrik): a 20–30 s video and 1–2 captures.
+# To confirm with Cédrik: personal project, not a course lab.
+context: personal
+period: { from: 2026-05, to: 2026-05 }
+role:
+  fr: Solo
+  en: Solo
+icon: swing
+stack:
+  - Unity
+  - C#
+  - XR Interaction Toolkit
