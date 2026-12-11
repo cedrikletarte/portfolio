@@ -45,6 +45,25 @@ const rootTokens = `:root{${Object.entries(cssCustomProperties())
       jsonLd={jsonLd}
     />
     <meta name="theme-color" content={colors.nearBlack} />
+    <!--
+      The path gate, before first paint: the live particle path needs WebGL and a visitor who
+      has not asked for reduced motion. Everyone else, and every visitor without JS, gets the
+      static path, and the engine is never requested (src/scripts/path.ts).
+    -->
+    <script is:inline>
+      (() => {
+        try {
+          if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          const canvas = document.createElement('canvas');
+          const gl = canvas.getContext('webgl2') || canvas.getContext('webgl');
+          if (!gl) return;
+          gl.getExtension('WEBGL_lose_context')?.loseContext();
+          document.documentElement.dataset.motion = 'live';
+        } catch {
+          // Static path
+        }
+      })();
+    </script>
     <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

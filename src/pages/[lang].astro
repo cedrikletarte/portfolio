@@ -2,8 +2,8 @@
 import type { GetStaticPaths } from 'astro';
 import ContactSection from '../components/ContactSection.astro';
 import ExperienceSection from '../components/ExperienceSection.astro';
-import Hero from '../components/Hero.astro';
 import ProjectsIndex from '../components/ProjectsIndex.astro';
+import Sequence from '../components/Sequence.astro';
 import { profile } from '../content/profile';
 import { getExperience, getProjects } from '../content/site';
 import { langs, t, type Lang } from '../i18n';
@@ -56,7 +56,7 @@ const jsonLd = [
   jsonLd={jsonLd}
 >
   <main>
-    <Hero lang={lang} />
+    <Sequence lang={lang} projects={projects} />
     <div class="sections">
       <ProjectsIndex lang={lang} projects={projects} />
       <ExperienceSection lang={lang} data={experience} />

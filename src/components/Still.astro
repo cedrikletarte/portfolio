@@ -1,0 +1,34 @@
+---
+import { stillPath, stillSrcset } from '../images/paths';
+import type { ShapeSpec } from '../sequence/stages';
+
+/**
+ * A shape at rest, rendered at build (`/stills/`): AVIF with a WebP fallback, square, decorative
+ * (the caption beside it carries the meaning).
+ */
+interface Props {
+  shape: ShapeSpec;
+  /** `sizes` of the image. */
+  sizes: string;
+  /** Only the first still of a page loads eagerly. */
+  eager?: boolean;
+  class?: string;
+}
+
+const { shape, sizes, eager = false, class: className } = Astro.props;
+---
+
+<picture class={className}>
+  <source type="image/avif" srcset={stillSrcset(shape, 'avif')} sizes={sizes} />
+  <img
+    src={stillPath(shape, 720, 'webp')}
+    srcset={stillSrcset(shape, 'webp')}
+    sizes={sizes}
+    width="720"
+    height="720"
+    alt=""
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : 'auto'}
+    decoding="async"
+  />
+</picture>

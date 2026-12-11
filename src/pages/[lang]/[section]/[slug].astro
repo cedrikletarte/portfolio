@@ -2,12 +2,14 @@
 import type { GetStaticPaths } from 'astro';
 import ProjectMedia from '../../../components/ProjectMedia.astro';
 import StackTags from '../../../components/StackTags.astro';
+import Still from '../../../components/Still.astro';
 import { projectFrame } from '../../../content/frame';
 import { profile } from '../../../content/profile';
 import { getProjects, type SiteProject } from '../../../content/site';
 import { langs, t, type Lang } from '../../../i18n';
 import { pathOf, projectsAnchorPath } from '../../../i18n/routes';
 import Base from '../../../layouts/Base.astro';
+import { projectShape } from '../../../sequence/stages';
 
 /** `/fr/projets/<slug>` and `/en/projects/<slug>`: every published Project, in both languages. */
 export const getStaticPaths = (async () => {
@@ -33,6 +35,7 @@ const dict = t(lang);
 const page = { kind: 'project', slug: project.slug } as const;
 const href = (p: SiteProject) => pathOf({ kind: 'project', slug: p.slug }, lang);
 const [cover, ...otherMedia] = project.media;
+const shape = projectShape(project);
 const url = (path: string) => new URL(path, Astro.site).href;
 
 const jsonLd = [
@@ -62,8 +65,11 @@ const jsonLd = [
 >
   <main id="content" class="project" tabindex="-1">
     <header class="project-header">
-      <!-- The Icon's place: its still and live particles arrive with the Art Direction -->
-      <div class="icon" data-icon={project.icon ?? 'stack'} aria-hidden="true"></div>
+      <!-- The Icon: its still at first paint, live particles on the live path -->
+      <div class="icon" data-icon={JSON.stringify(shape)} aria-hidden="true">
+        <Still shape={shape} sizes="(max-width: 760px) 168px, 260px" eager />
+        <canvas></canvas>
+      </div>
       <h1>{content.name}</h1>
       <p class="tagline">{content.tagline}</p>
       <p class="frame">{projectFrame(project, lang)}</p>
@@ -124,6 +130,10 @@ const jsonLd = [
   </main>
 </Base>
 
+<script>
+  import '../../../scripts/project-icon';
+</script>
+
 <style>
   .project {
     display: grid;
@@ -144,10 +154,36 @@ const jsonLd = [
   }
 
   .icon {
-    width: 96px;
+    position: relative;
+    width: clamp(168px, 22vw, 260px);
     aspect-ratio: 1;
-    border-radius: 50%;
-    background: radial-gradient(circle, hsl(var(--hue-infra) 70% 58% / 0.35), transparent 70%);
+    margin: -12px 0 -4px -24px;
+
+    :global(img),
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    :global(img) {
+      transition: opacity 0.6s ease;
+    }
+
+    canvas {
+      display: none;
+    }
+  }
+
+  :global(:root[data-motion='live']) .icon {
+    canvas {
+      display: block;
+    }
+
+    &[data-engine='running'] :global(img) {
+      opacity: 0;
+    }
   }
 
   h1 {

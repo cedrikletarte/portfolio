@@ -4,6 +4,7 @@ import { profile } from '../content/profile';
 import { getExperience } from '../content/site';
 import { cvPath, t, type Lang } from '../i18n';
 
+/** The hero caption: the first stage of the sequence. */
 interface Props {
   lang: Lang;
 }
@@ -13,39 +14,30 @@ const { hero } = t(lang);
 const { experience } = await getExperience();
 ---
 
-<section class="hero">
-  <h1>{hero.name}</h1>
-  <p class="title">{hero.title}</p>
-  <ul class="facts">
-    <li>{hero.education}</li>
-    <li>{hero.availability}</li>
-    <li>{hero.location}</li>
-  </ul>
-  <p class="internships">
-    {hero.internships} {internshipsLine(experience, lang)}
-  </p>
-  <p class="actions">
-    <a class="btn primary" href="#contact">
-      {hero.contact}
-    </a>
-    <a class="btn" href={cvPath(lang)} type="application/pdf">
-      {hero.cv}
-    </a>
-  </p>
-  <p class="profiles">
-    <a href={profile.linkedin}>LinkedIn</a>
-    <a href={profile.github}>GitHub</a>
-  </p>
-</section>
+<h1>{hero.name}</h1>
+<p class="title">{hero.title}</p>
+<ul class="facts">
+  <li>{hero.education}</li>
+  <li>{hero.availability}</li>
+  <li>{hero.location}</li>
+</ul>
+<p class="internships">
+  {hero.internships} {internshipsLine(experience, lang)}
+</p>
+<p class="actions">
+  <a class="btn primary" href="#contact">
+    {hero.contact}
+  </a>
+  <a class="btn" href={cvPath(lang)} type="application/pdf">
+    {hero.cv}
+  </a>
+</p>
+<p class="profiles">
+  <a href={profile.linkedin}>LinkedIn</a>
+  <a href={profile.github}>GitHub</a>
+</p>
 
 <style>
-  .hero {
-    max-width: var(--space-max-width);
-    margin: 0 auto;
-    padding: calc(var(--header-height) + var(--space-section)) var(--space-gutter)
-      var(--space-section);
-  }
-
   h1 {
     margin: 0 0 12px;
     font-size: var(--type-h1);
