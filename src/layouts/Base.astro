@@ -45,7 +45,9 @@ const rootTokens = `:root{${Object.entries(cssCustomProperties())
       jsonLd={jsonLd}
     />
     <meta name="theme-color" content={colors.nearBlack} />
-    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <!-- Only the display font's Latin file is preloaded (see astro.config.mjs) -->
     <Font cssVariable="--font-display" preload={[{ weight: '100 900' }]} />
     <Font cssVariable="--font-text" />

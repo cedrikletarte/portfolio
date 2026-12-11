@@ -93,6 +93,25 @@ expect_status '/sitemap.xml -> 200' 200
 for path in $(grep -o '<loc>[^<]*</loc>' "$TMP/b" | sed -E 's#</?loc>##g; s#^https?://[^/]+##'); do
   fetch "$path"
   expect_status "$path (sitemap) -> 200" 200
+  # Its link preview card, requested on the base under test as well
+  card="$(grep -o '<meta property="og:image" content="[^"]*"' "$TMP/b" | head -n 1 |
+    sed -E 's#.*content="##; s#"$##; s#^https?://[^/]+##')"
+  if [ -z "$card" ]; then
+    fail "$path has an og:image"
+    continue
+  fi
+  fetch "$card"
+  case "$STATUS $(header content-type)" in
+    "200 image/jpeg"*) pass "$path card $card -> 200 image/jpeg" ;;
+    *) fail "$path card $card -> 200 image/jpeg: got $STATUS '$(header content-type)'" ;;
+  esac
+done
+
+# --- Favicons -----------------------------------------------------------------------------------
+
+for icon in /favicon.ico /favicon.svg /apple-touch-icon.png; do
+  fetch "$icon"
+  expect_status "$icon -> 200" 200
 done
 
 fetch /robots.txt
