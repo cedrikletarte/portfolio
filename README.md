@@ -1,6 +1,6 @@
 # Portfolio — cedrikletarte.com
 
-A multilingual portfolio built with Next.js, TypeScript, Tailwind CSS, and Material UI. Deployed via Docker and GitLab CI/CD.
+A multilingual portfolio built with Next.js, TypeScript, Tailwind CSS, and Material UI. Released as a Docker image by its CI (see Release).
 
 Live: [cedrikletarte.com](https://www.cedrikletarte.com)
 
@@ -38,6 +38,17 @@ Open [http://localhost:3000](http://localhost:3000).
 | `MAIL_USER`    | Yes      | Gmail address the contact form sends from/to (via Nodemailer)                                                        |
 | `MAIL_PASS`    | Yes      | Gmail app password for `MAIL_USER`                                                                                   |
 | `GITHUB_TOKEN` | No       | GitHub PAT to raise the API rate limit for the GitHub stats section; falls back to unauthenticated requests if unset |
+
+## Release
+
+A tag `vX.Y.Z` releases the image `portfolio:X.Y.Z`: Forgejo Actions (`.forgejo/workflows/ci.yml`) runs the tests and the dependency audit, builds the `Dockerfile`, scans the image with Trivy and pushes it to the forge's registry. A version is released once; the homelab runs the version its repo names. Every other push only runs the tests.
+
+```bash
+git tag v0.2.0
+git push origin v0.2.0
+```
+
+Until the project moves to Forgejo, GitLab CI (`.gitlab-ci.yml`) builds and deploys every push to `master`.
 
 ## Architecture
 

@@ -1,0 +1,112 @@
+# Tests every push. A tag vX.Y.Z also releases the image portfolio:X.Y.Z into the Forgejo
+# registry, under the repo's owner, once the tests, the dependency audit and the image scan
+# passed. homelab-infra runs that image (vms/services/portfolio) and Renovate proposes each new
+# version there. A version is never pushed twice: the release fails if the registry already has it.
+#
+# Setup, once, in the repo's Settings > Actions > Secrets: REGISTRY_TOKEN, an access token of the
+# repo's owner with the scope `package` read and write.
+#
+# The jobs use no action (the docker image has no Node.js): each fetches its commit with git and
+# the automatic token. The runners `ci` (no Docker socket) and `build` (the Runner VM's Docker
+# socket) are registered for the whole instance by homelab-infra.
+
+name: ci
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+
+env:
+  CHECKOUT: |
+    git init -q .
+    git config --global --add safe.directory "$PWD"
+    auth=$(printf 'x-access-token:%s' "$FORGEJO_TOKEN" | base64 | tr -d '\n')
+    git -c http.extraHeader="Authorization: basic $auth" fetch -q --depth 1 \
+      "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" "$GITHUB_SHA"
+    git checkout -q FETCH_HEAD
+  FORGEJO_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  HUSKY: "0"
+
+jobs:
+  test:
+    runs-on: ci
+    container:
+      image: node:26-alpine
+    steps:
+      - name: checkout
+        run: |
+          apk add --no-cache -q git
+          eval "$CHECKOUT"
+      - name: test
+        run: |
+          npm ci --no-audit --no-fund
+          npx tsc --noEmit -p tsconfig.json
+          npm test
+
+  # Reads package-lock.json only; the devDependencies are not in the image.
+  audit:
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ci
+    container:
+      image: node:26-alpine
+    steps:
+      - name: checkout
+        run: |
+          apk add --no-cache -q git
+          eval "$CHECKOUT"
+      - name: npm audit
+        run: npm audit --omit=dev --audit-level=high
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test, audit]
+    runs-on: build
+    container:
+      image: docker:29.10.1-cli
+    env:
+      REGISTRY_TOKEN: ${{ secrets.REGISTRY_TOKEN }}
+    steps:
+      - name: checkout
+        run: |
+          apk add --no-cache -q git
+          eval "$CHECKOUT"
+      - name: version
+        run: |
+          version=${GITHUB_REF_NAME#v}
+          if ! echo "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "The tag $GITHUB_REF_NAME is not vX.Y.Z"
+            exit 1
+          fi
+          registry=${GITHUB_SERVER_URL#*://}
+          echo "REGISTRY=$registry" >> "$GITHUB_ENV"
+          echo "IMAGE=$registry/$GITHUB_REPOSITORY_OWNER/portfolio:$version" >> "$GITHUB_ENV"
+      - name: login
+        run: echo "$REGISTRY_TOKEN" | docker login -u "$GITHUB_REPOSITORY_OWNER" --password-stdin "$REGISTRY"
+      # Only a missing tag means the version is free ("<image>: not found" from Docker's containerd
+      # store, "manifest unknown" from the older one): any other error stops the release. The pull
+      # goes through the Docker daemon, which trusts the registry as the push will.
+      - name: not yet released
+        run: |
+          if out=$(docker pull -q "$IMAGE" 2>&1); then
+            echo "$IMAGE is already in the registry: a version is never pushed twice"
+            exit 1
+          elif ! echo "$out" | grep -qF -e "$IMAGE: not found" -e "manifest unknown"; then
+            echo "$out"
+            echo "Cannot tell whether $IMAGE is already in the registry"
+            exit 1
+          fi
+      - name: build
+        run: docker build --pull --no-cache -t "$IMAGE" .
+      # Trivy reads the image from the Runner VM's Docker; its database stays in a volume there.
+      - name: scan
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v portfolio-trivy-cache:/root/.cache/trivy \
+            aquasec/trivy:0.75.0 image --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 "$IMAGE"
+      - name: push
+        run: docker push "$IMAGE"
+      - name: clean up
+        if: always()
+        run: |
+          docker image rm "$IMAGE" > /dev/null 2>&1 || true
+          docker logout "$REGISTRY"
