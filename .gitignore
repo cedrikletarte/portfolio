@@ -34,7 +34,6 @@ yarn-error.log*
 .env
 
 # docker
-.dockerignore
 *.Dockerfile
 
 # vercel

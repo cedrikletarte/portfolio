@@ -33,11 +33,8 @@ build-job:
   stage: build
   image: docker:29.9.0-cli
   tags: [docker-host]
-  before_script:
-    # download docker file from docker-configs repo
-    - wget -O /opt/Dockerfile --header "PRIVATE-TOKEN:${GITLAB_READ_TOKEN}" ${CI_API_V4_URL}/projects/19/repository/files/dockerfiles%2Fportfolio%2FDockerfile/raw\?ref=main
   script:
-    - docker build -f /opt/Dockerfile -t "${IMAGE_TAGGED_NAME}" --no-cache --network=host .
+    - docker build -t "${IMAGE_TAGGED_NAME}" --no-cache --network=host .
   rules:
     - if: $CI_PIPELINE_SOURCE == "schedule"
       when: never
