@@ -114,7 +114,7 @@
   "website": {
     "title": "Portfolio",
     "tagline": "Création d'une page web portfolio",
-    "description": "Portfolio bilingue construit avec Next.js et TypeScript, en mode sombre ou clair, et déployé via Docker avec un pipeline CI/CD GitLab.",
+    "description": "Portfolio bilingue construit avec Next.js et TypeScript, en mode sombre ou clair. Forgejo Actions le teste et publie son image Docker, que Doco-CD déploie sur mon homelab.",
     "highlights": [
       {
         "title": "Animations & interactions",

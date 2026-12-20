@@ -79,7 +79,7 @@ export const projects: ProjectMeta[] = [
       mp4: '/assets/videos/portfolio-demo.mp4',
       poster: '/assets/videos/portfolio-demo-poster.webp',
     },
-    tags: ['Next.js', 'TypeScript', 'MUI', 'GSAP', 'Docker', 'GitLab CI/CD'],
+    tags: ['Next.js', 'TypeScript', 'MUI', 'GSAP', 'Docker', 'Forgejo Actions', 'Doco-CD'],
     images: ['/assets/screenshots/thumbnail.png'],
   },
 ];
