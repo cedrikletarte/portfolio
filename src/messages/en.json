@@ -78,43 +78,41 @@
   "server": {
     "title": "Self-hosted Homelab",
     "tagline": "Infrastructure as code and GitOps",
-    "description": "Ubuntu server running 30+ Docker services (GitLab, Immich, Nextcloud, Plex, Vaultwarden… and this portfolio), described entirely as code: Ansible rebuilds it from a fresh install.",
+    "description": "Proxmox VE server split into 8 virtual machines, one per role, running 30+ Docker services (Forgejo, Immich, Nextcloud, Plex, Vaultwarden… and this portfolio). The infrastructure is described as code: Ansible configures the host, creates the VMs and can rebuild any of them with a single command.",
     "highlights": [
       {
         "title": "End-to-end GitOps",
-        "desc": "Pinned images, updates proposed by Renovate, checked in GitLab CI (gitleaks, shellcheck) and deployed on merge."
+        "desc": "Pinned images, updates proposed by Renovate, checked by Forgejo Actions (gitleaks, shellcheck, ansible-lint), then deployed by Doco-CD, VM by VM."
       },
       {
         "title": "Defense in depth",
-        "desc": "Cloudflare tunnel, Traefik with the CrowdSec WAF, ufw firewall, hardened containers and WireGuard VPN."
+        "desc": "Cloudflare tunnel, Traefik with the CrowdSec WAF, a Proxmox firewall that refuses any undeclared flow, hardened containers and WireGuard VPN."
       },
       {
-        "title": "Self-healing",
-        "desc": "Scripts restart failing containers, repair the VPN, watch the disks and encrypt the backups, with Discord alerts through n8n."
+        "title": "Monitoring and self-healing",
+        "desc": "Prometheus and Grafana send alerts to Discord, failing containers restart on their own, and backups encrypted by restic go off-site every night."
       }
     ],
     "diagram": {
-      "aria": "Homelab architecture diagram: visitors go through Cloudflare then Traefik, filtered by CrowdSec, to the Docker stacks of the Ubuntu server; remote access goes through WireGuard; Renovate, merge requests and GitLab CI deploy the updates; self-healing scripts send alerts to Discord.",
+      "aria": "Homelab architecture diagram: visitors go through Cloudflare then Traefik, filtered by CrowdSec, to services spread over 8 virtual machines on a Proxmox server, one per role; remote access goes through WireGuard, on the host; Renovate, pull requests and Forgejo Actions validate the updates, which Doco-CD deploys; Grafana sends the alerts to Discord.",
       "visitors": "Visitors",
       "remote": "Remote access",
-      "host": "Ubuntu server",
-      "photos": "Photos",
-      "files": "Files",
+      "vms": "8 VMs",
+      "platform": "Platform VM",
+      "services": "Services",
+      "personalData": "Personal data",
       "media": "Media",
-      "management": "Management",
-      "database": "Database",
-      "search": "Search",
-      "selfHealing": "Self-healing",
-      "selfHealingSub": "watchdogs · SMART · encrypted backups",
+      "monitoring": "Monitoring",
+      "vpnHost": "VPN · on the host",
       "update": "updates",
-      "deploy": "Deploy",
-      "alerts": "alerts via n8n"
+      "deploy": "production branch",
+      "alerts": "Grafana alerts"
     }
   },
   "website": {
     "title": "Portfolio",
     "tagline": "Portfolio website",
-    "description": "Bilingual portfolio built with Next.js and TypeScript, with dark and light modes, deployed via Docker with a GitLab CI/CD pipeline.",
+    "description": "Bilingual portfolio built with Next.js and TypeScript, with dark and light modes. Forgejo Actions tests it and publishes its Docker image, which Doco-CD deploys to my homelab.",
     "highlights": [
       {
         "title": "Animations & interactions",
