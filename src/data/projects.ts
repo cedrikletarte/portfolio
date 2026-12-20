@@ -39,7 +39,7 @@ export const projects: ProjectMeta[] = [
       'WireGuard',
       'Grafana',
     ],
-    images: [],
+    images: ['/assets/screenshots/homarr.png'],
   },
   {
     key: 'gaming',
