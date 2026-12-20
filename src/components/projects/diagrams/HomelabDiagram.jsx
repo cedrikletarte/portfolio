@@ -7,14 +7,15 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 
 /**
  * Architecture of the homelab (homelab-infra repo), drawn as SVG in a 16:10
- * viewBox so it fills the same frames as a screenshot. Links draw in when the
- * diagram enters the viewport; while `playing`, packets travel along them: web traffic
- * through Cloudflare and Traefik, a request stopped by CrowdSec, the
- * WireGuard VPN, the GitOps deploy loop and the alerts sent to Discord.
- * Static under prefers-reduced-motion, or with `animated={false}`
- * (thumbnails). `compact` drops the bottom row (GitOps and alerts), which a
- * tile would cover with its title. `decorative` hides it from assistive
- * technology, for places that already name the project (tile, thumbnail).
+ * viewBox so it fills the same frames as a screenshot: one Proxmox host, one
+ * VM per role. Links draw in when the diagram enters the viewport; while
+ * `playing`, packets travel along them: web traffic through Cloudflare and
+ * Traefik, a request stopped by CrowdSec, the WireGuard VPN, the GitOps deploy
+ * loop and the alerts sent to Discord. Static under prefers-reduced-motion, or
+ * with `animated={false}` (thumbnails). `compact` drops the bottom row (GitOps
+ * and alerts), which a tile would cover with its title. `decorative` hides it
+ * from assistive technology, for places that already name the project (tile,
+ * thumbnail).
  */
 
 const COLORS = {
@@ -33,37 +34,45 @@ const COLORS = {
 
 const W = 240;
 const H = 96;
-const STACK_X = [1010, 1290];
-const STACK_Y = [110, 230, 350, 470];
+// Role VMs: a grid of two columns, the Monitoring VM across both on the last row.
+const VM_X = [1010, 1290];
+const VM_Y = [118, 278, 438, 598];
+const VM_H = 130;
+// Vertical centers of the rows, and the x of the line that feeds them.
+const [ROW_1, ROW_2, ROW_3, ROW_4] = VM_Y.map((y) => y + VM_H / 2);
+const BUS = 984;
 
 // Links between nodes (drawn) and the routes packets follow (through the
 // node centers, under the nodes, so packets look like they enter them).
 const LINKS = [
   { d: 'M260 300 H340', color: COLORS.web },
   { d: 'M580 300 C635 300 635 230 690 230', color: COLORS.web },
-  { d: 'M940 230 H975', color: COLORS.web },
-  { d: 'M975 158 V518', color: COLORS.web },
-  ...STACK_Y.map((y) => ({ d: `M975 ${y + H / 2} H1010`, color: COLORS.web })),
-  ...STACK_Y.map((y) => ({ d: `M1250 ${y + H / 2} H1290`, color: COLORS.web })),
+  { d: `M940 230 H${BUS}`, color: COLORS.web },
+  { d: `M${BUS} ${ROW_1} V${ROW_3}`, color: COLORS.web },
+  ...[ROW_1, ROW_2, ROW_3].map((y) => ({ d: `M${BUS} ${y} H1010`, color: COLORS.web })),
+  ...[ROW_1, ROW_2].map((y) => ({ d: `M1250 ${y} H1290`, color: COLORS.web })),
+  // The Forge VM hands its CI jobs to the Runner VM.
+  { d: `M1250 ${ROW_3} H1290`, color: COLORS.gitops },
   { d: 'M815 276 V340', color: COLORS.blocked },
-  { d: 'M260 640 H690', color: COLORS.vpn },
-  { d: 'M940 640 H975 V518', color: COLORS.vpn },
+  { d: `M260 ${ROW_4} H690`, color: COLORS.vpn },
+  { d: `M940 ${ROW_4} H1010`, color: COLORS.vpn },
+  { d: `M${BUS} ${ROW_4} V${ROW_3}`, color: COLORS.vpn },
   { band: true, d: 'M280 905 H330', color: COLORS.gitops },
   { band: true, d: 'M570 905 H620', color: COLORS.gitops },
   { band: true, d: 'M860 905 H910', color: COLORS.gitops },
   { band: true, d: 'M1030 860 V800', color: COLORS.gitops },
-  { band: true, d: 'M1410 736 V860', color: COLORS.alert },
+  { band: true, d: 'M1410 728 V860', color: COLORS.alert },
 ];
 
 const PACKETS = [
   {
-    d: 'M150 300 H580 C635 300 635 230 690 230 H815 H975 V158 H1130',
+    d: `M150 300 H580 C635 300 635 230 690 230 H${BUS} V${ROW_1} H1130`,
     color: COLORS.web,
     dur: 3.2,
     begin: 0,
   },
   {
-    d: 'M150 300 H580 C635 300 635 230 690 230 H815 H975 V278 H1410',
+    d: `M150 300 H580 C635 300 635 230 690 230 H${BUS} V${ROW_1} H1410`,
     color: COLORS.web,
     dur: 3.6,
     begin: 1.4,
@@ -74,12 +83,16 @@ const PACKETS = [
     dur: 4,
     begin: 2.2,
   },
-  { d: 'M150 640 H815 H975 V398 H1130', color: COLORS.vpn, dur: 3.8, begin: 0.8 },
+  { d: `M150 ${ROW_4} H${BUS} V${ROW_3} H1130`, color: COLORS.vpn, dur: 3.8, begin: 0.8 },
   { band: true, d: 'M160 905 H1030 V800', color: COLORS.gitops, dur: 4.4, begin: 0.4 },
-  { band: true, d: 'M1410 690 V905', color: COLORS.alert, dur: 2.6, begin: 1.8 },
+  { band: true, d: `M1410 ${ROW_4} V905`, color: COLORS.alert, dur: 2.6, begin: 1.8 },
 ];
 
+// `sub` is a line of text, or an array of them.
 function Node({ x, y, w = W, h = H, label, sub, color = COLORS.stroke, highlight = false }) {
+  const lines = sub ? [sub].flat() : [];
+  // Baseline of the label, so that the label and its lines are centered together.
+  const labelY = y + h / 2 + 10 - lines.length * 14 - (lines.length ? 2 : 0);
   return (
     <g>
       {/* Opaque base: packets travel under the nodes and must vanish there,
@@ -97,7 +110,7 @@ function Node({ x, y, w = W, h = H, label, sub, color = COLORS.stroke, highlight
       />
       <text
         x={x + w / 2}
-        y={y + (sub ? h / 2 - 6 : h / 2 + 10)}
+        y={labelY}
         textAnchor="middle"
         fill={COLORS.text}
         fontSize={Math.min(28, (w - 28) / (label.length * 0.58))}
@@ -105,11 +118,18 @@ function Node({ x, y, w = W, h = H, label, sub, color = COLORS.stroke, highlight
       >
         {label}
       </text>
-      {sub && (
-        <text x={x + w / 2} y={y + h / 2 + 26} textAnchor="middle" fill={COLORS.sub} fontSize={20}>
-          {sub}
+      {lines.map((line, i) => (
+        <text
+          key={line}
+          x={x + w / 2}
+          y={labelY + 32 + i * 26}
+          textAnchor="middle"
+          fill={COLORS.sub}
+          fontSize={20}
+        >
+          {line}
         </text>
-      )}
+      ))}
     </g>
   );
 }
@@ -129,15 +149,13 @@ export default function HomelabDiagram({
   const links = compact ? LINKS.filter((l) => !l.band) : LINKS;
   const packets = compact ? PACKETS.filter((p) => !p.band) : PACKETS;
 
-  const stacks = [
-    { label: 'Portfolio', sub: 'Next.js', highlight: true },
-    { label: 'GitLab', sub: 'EE · Runner' },
-    { label: 'Immich', sub: t('photos') },
-    { label: 'Nextcloud', sub: t('files') },
-    { label: t('media'), sub: 'Plex · *arr · VPN' },
-    { label: t('management'), sub: 'n8n · Vaultwarden' },
-    { label: 'PostgreSQL', sub: t('database') },
-    { label: 'SearXNG', sub: t('search') },
+  const vms = [
+    { label: t('services'), sub: ['Portfolio · Homarr', 'SearXNG'], highlight: true },
+    { label: t('personalData'), sub: ['Immich · Nextcloud', 'Vaultwarden'] },
+    { label: t('media'), sub: 'Seerr · *arr · VPN' },
+    { label: 'GPU', sub: ['Plex · Ollama', 'Immich ML'] },
+    { label: 'Forge', sub: 'Forgejo' },
+    { label: 'Runner', sub: 'Forgejo Actions' },
   ];
 
   return (
@@ -168,7 +186,7 @@ export default function HomelabDiagram({
       <rect width="1600" height="1000" fill="url(#homelab-grid)" />
       <rect width="1600" height="1000" fill="url(#homelab-glow)" />
 
-      {/* The server itself: everything Ansible configures */}
+      {/* The Proxmox host: it and its VMs are configured by Ansible */}
       <rect
         x={640}
         y={40}
@@ -181,10 +199,25 @@ export default function HomelabDiagram({
         strokeDasharray="10 8"
       />
       <text x={672} y={90} fill={COLORS.host} fontSize={24} fontWeight={700} letterSpacing={2}>
-        {t('host').toUpperCase()}
+        PROXMOX VE
       </text>
       <text x={1528} y={90} textAnchor="end" fill={COLORS.sub} fontSize={20}>
-        Ansible · ufw · Docker
+        {t('vms')} · Ansible · ZFS
+      </text>
+
+      {/* The Platform VM, around Traefik and CrowdSec */}
+      <rect
+        x={670}
+        y={118}
+        width={290}
+        height={338}
+        rx={22}
+        fill={COLORS.bg}
+        stroke={COLORS.stroke}
+        strokeWidth={2}
+      />
+      <text x={815} y={156} textAnchor="middle" fill={COLORS.text} fontSize={22} fontWeight={700}>
+        {t('platform')}
       </text>
       {!compact && (
         <text x={40} y={846} fill={COLORS.gitops} fontSize={22} fontWeight={700} letterSpacing={2}>
@@ -229,7 +262,7 @@ export default function HomelabDiagram({
         ))}
 
       <Node x={40} y={250} w={220} label="Internet" sub={t('visitors')} color={COLORS.web} />
-      <Node x={40} y={590} w={220} label={t('remote')} sub="WireGuard" color={COLORS.vpn} />
+      <Node x={40} y={615} w={220} label={t('remote')} sub="WireGuard" color={COLORS.vpn} />
       <Node x={340} y={250} label="Cloudflare" sub="Tunnel · DDNS" color={COLORS.web} />
       <Node
         x={690}
@@ -255,33 +288,35 @@ export default function HomelabDiagram({
           </rect>
         )}
       </g>
-      <Node x={690} y={590} w={250} label="WireGuard" sub="VPN" color={COLORS.vpn} />
+      <Node x={690} y={615} w={250} label="WireGuard" sub={t('vpnHost')} color={COLORS.vpn} />
 
-      {stacks.map((stack, i) => (
+      {vms.map((vm, i) => (
         <Node
-          key={stack.label}
-          x={STACK_X[i % 2]}
-          y={STACK_Y[Math.floor(i / 2)]}
-          label={stack.label}
-          sub={stack.sub}
-          color={stack.highlight ? COLORS.web : COLORS.stroke}
-          highlight={stack.highlight}
+          key={vm.label}
+          x={VM_X[i % 2]}
+          y={VM_Y[Math.floor(i / 2)]}
+          h={VM_H}
+          label={vm.label}
+          sub={vm.sub}
+          color={vm.highlight ? COLORS.web : COLORS.stroke}
+          highlight={vm.highlight}
         />
       ))}
 
       <Node
-        x={1010}
-        y={640}
+        x={VM_X[0]}
+        y={VM_Y[3]}
         w={520}
-        label={t('selfHealing')}
-        sub={t('selfHealingSub')}
+        h={VM_H}
+        label={t('monitoring')}
+        sub="Prometheus · Grafana · Dozzle"
         color={COLORS.alert}
       />
 
       {!compact && (
         <>
           <Node x={40} y={860} h={90} label="Renovate" sub={t('update')} color={COLORS.gitops} />
-          <Node x={330} y={860} h={90} label="Merge request" sub="GitLab" color={COLORS.gitops} />
+          <Node x={330} y={860} h={90} label="Pull request" sub="Forgejo" color={COLORS.gitops} />
           <Node
             x={620}
             y={860}
@@ -290,14 +325,7 @@ export default function HomelabDiagram({
             sub="gitleaks · shellcheck"
             color={COLORS.gitops}
           />
-          <Node
-            x={910}
-            y={860}
-            h={90}
-            label={t('deploy')}
-            sub="compose up -d"
-            color={COLORS.gitops}
-          />
+          <Node x={910} y={860} h={90} label="Doco-CD" sub={t('deploy')} color={COLORS.gitops} />
           <Node x={1290} y={860} h={90} label="Discord" sub={t('alerts')} color={COLORS.alert} />
         </>
       )}

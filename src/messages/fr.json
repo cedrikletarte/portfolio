@@ -78,37 +78,35 @@
   "server": {
     "title": "Homelab auto-hébergé",
     "tagline": "Infrastructure as code et GitOps",
-    "description": "Serveur Ubuntu qui fait tourner plus de 30 services Docker (GitLab, Immich, Nextcloud, Plex, Vaultwarden… et ce portfolio), entièrement décrit en code : Ansible le reconstruit à partir d'une installation vierge.",
+    "description": "Serveur Proxmox VE découpé en 8 machines virtuelles, une par rôle, qui font tourner plus de 30 services Docker (Forgejo, Immich, Nextcloud, Plex, Vaultwarden… et ce portfolio). L'infrastructure est décrite en code : Ansible configure l'hôte, crée les VM et peut en recréer une en une seule commande.",
     "highlights": [
       {
         "title": "GitOps de bout en bout",
-        "desc": "Images épinglées, mises à jour par Renovate, validées en CI GitLab (gitleaks, shellcheck) puis déployées au merge."
+        "desc": "Images épinglées, mises à jour proposées par Renovate, validées par Forgejo Actions (gitleaks, shellcheck, ansible-lint), puis déployées par Doco-CD, VM par VM."
       },
       {
         "title": "Sécurité en profondeur",
-        "desc": "Tunnel Cloudflare, Traefik avec le WAF CrowdSec, pare-feu ufw, conteneurs durcis et VPN WireGuard."
+        "desc": "Tunnel Cloudflare, Traefik avec le WAF CrowdSec, pare-feu Proxmox qui refuse tout flux non déclaré, conteneurs durcis et VPN WireGuard."
       },
       {
-        "title": "Auto-réparation",
-        "desc": "Des scripts relancent les conteneurs défaillants, réparent le VPN, surveillent les disques et chiffrent les sauvegardes, avec alertes Discord via n8n."
+        "title": "Surveillance et auto-réparation",
+        "desc": "Prometheus et Grafana alertent sur Discord, les conteneurs défaillants redémarrent seuls et des sauvegardes chiffrées par restic partent hors site chaque nuit."
       }
     ],
     "diagram": {
-      "aria": "Schéma d'architecture du homelab : les visiteurs passent par Cloudflare puis Traefik, filtré par CrowdSec, vers les stacks Docker du serveur Ubuntu ; l'accès distant passe par WireGuard ; Renovate, les merge requests et la CI GitLab déploient les mises à jour ; les scripts d'auto-réparation alertent sur Discord.",
+      "aria": "Schéma d'architecture du homelab : les visiteurs passent par Cloudflare puis Traefik, filtré par CrowdSec, vers les services répartis dans 8 machines virtuelles d'un serveur Proxmox, une par rôle ; l'accès distant passe par WireGuard, sur l'hôte ; Renovate, les pull requests et Forgejo Actions valident les mises à jour, que Doco-CD déploie ; Grafana envoie les alertes sur Discord.",
       "visitors": "Visiteurs",
       "remote": "Accès distant",
-      "host": "Serveur Ubuntu",
-      "photos": "Photos",
-      "files": "Fichiers",
+      "vms": "8 VM",
+      "platform": "VM Plateforme",
+      "services": "Services",
+      "personalData": "Données perso",
       "media": "Multimédia",
-      "management": "Gestion",
-      "database": "Base de données",
-      "search": "Recherche",
-      "selfHealing": "Auto-réparation",
-      "selfHealingSub": "watchdogs · SMART · sauvegardes chiffrées",
+      "monitoring": "Surveillance",
+      "vpnHost": "VPN · sur l'hôte",
       "update": "mises à jour",
-      "deploy": "Déploiement",
-      "alerts": "alertes via n8n"
+      "deploy": "branche production",
+      "alerts": "alertes Grafana"
     }
   },
   "website": {
