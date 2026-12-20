@@ -18,6 +18,10 @@ RUN npm run build
 # Stage 2: Run the Next.js app with a lightweight image
 FROM node:26-alpine
 
+# Alpine's fixes published since the base image was built: the CI's Trivy scan refuses a package that
+# has a known fix. The release builds without cache, so this always runs.
+RUN apk upgrade --no-cache
+
 WORKDIR /app
 # HOSTNAME must be 0.0.0.0: server.js otherwise binds to the container's hostname and Traefik cannot reach it
 ENV NODE_ENV=production \
